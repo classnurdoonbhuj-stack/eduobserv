@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <title>Staff Profile — EduObserve</title>
+</head>
+<body class="bg-[#f8fafc] font-display text-slate-900 min-h-screen">
+    <div class="max-w-4xl mx-auto bg-white shadow-sm border-x border-slate-200 min-h-screen flex flex-col">
+        <header class="flex items-center justify-between p-4 border-b border-slate-200 bg-white sticky top-0 z-10 transition-colors">
+            <div class="flex items-center gap-3">
+                <div class="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined">school</span>
+                </div>
+                <div class="flex flex-col">
+                    <!-- Breadcrumbs -->
+                    <nav class="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">
+                        <a href="manage-staff.html" class="hover:text-primary transition-colors">Staff Management</a>
+                        <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+                        <span class="text-slate-500">Staff Profile</span>
+                    </nav>
+                    <h1 class="text-sm font-bold">EduObserve</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2" id="header-profile-block">
+                 <!-- Populated by JS -->
+            </div>
+        </header>
+
+        <main class="flex-1 p-6">
+            <div id="staff-details" class="flex flex-col gap-8 opacity-0 transition-opacity duration-300">
+                <!-- Profile Header -->
+                <div class="flex flex-col md:flex-row items-center gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div id="staff-avatar-container">
+                        <!-- Identity Block Placeholder -->
+                    </div>
+                    <div class="flex-1 text-center md:text-left">
+                        <h2 id="staff-name" class="text-2xl font-bold tracking-tight">Loading...</h2>
+                        <p id="staff-role" class="text-slate-500 font-medium capitalize">Role</p>
+                        <div class="flex flex-wrap gap-2 mt-4 justify-center md:justify-start">
+                             <div class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-widest rounded-full border border-primary/20">Active Session</div>
+                             <div id="staff-email" class="px-3 py-1 bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-widest rounded-full border border-slate-200">email@example.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats/Activity Placeholder -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Observations Made</p>
+                        <p class="text-2xl font-bold text-primary" id="obs-count">0</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Last Activity</p>
+                        <p class="text-sm font-bold text-slate-600">Today</p>
+                    </div>
+                    <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Status</p>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                            <span class="text-sm font-bold text-slate-600">Active</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Placeholder -->
+                <div class="flex flex-col gap-4">
+                    <h3 class="font-bold text-lg">Staff Overview</h3>
+                    <div class="p-8 text-center bg-slate-50 dark:bg-slate-800/20 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                        <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">analytics</span>
+                        <p class="text-slate-400 text-sm font-medium italic">Detailed analytics and observation logs for this staff member are coming soon.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        async function initStaffProfile() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const staffId = urlParams.get('id');
+
+            if (!staffId) {
+                window.location.href = 'manage-staff.html';
+                return;
+            }
+
+            try {
+                // Check auth
+                const me = await ApiService.requireRole(['school_admin', 'super_admin', 'principal', 'teacher']);
+                if (!me) return;
+
+                // Header profile
+                const myInitials = me.first_name[0] + (me.last_name ? me.last_name[0] : '');
+                const profileContainer = document.getElementById('header-profile-block');
+                if (profileContainer) {
+                    profileContainer.innerHTML = ApiService.renderUserIdentityBlock(`${me.first_name} ${me.last_name || ''}`, myInitials, me.id, 'staff');
+                }
+
+                // Fetch Staff Details (We might need a getStaffById method if getStaff doesn't support IDs easily, 
+                // but for now we can filter all staff or assume we have it)
+                const { data: staffList } = await ApiService.getStaff();
+                const staff = staffList.find(s => String(s.id) === String(staffId));
+
+                if (!staff) {
+                     document.getElementById('staff-details').innerHTML = `
+                         <div class="p-12 text-center text-slate-400">
+                             <p class="text-lg font-bold">Staff member not found.</p>
+                             <a href="manage-staff.html" class="text-primary hover:underline mt-2 inline-block">Back to directory</a>
+                         </div>
+                     `;
+                     document.getElementById('staff-details').classList.remove('opacity-0');
+                     return;
+                }
+
+                // Populate details
+                document.getElementById('staff-name').textContent = `${staff.first_name || staff.firstName} ${staff.last_name || staff.lastName || ''}`;
+                document.getElementById('staff-role').textContent = staff.role || 'Staff Member';
+                document.getElementById('staff-email').textContent = staff.email || 'No email provided';
+
+                const initials = (staff.first_name || staff.firstName || 'U')[0] + (staff.last_name || staff.lastName || '')[0];
+                document.getElementById('staff-avatar-container').innerHTML = ApiService.renderUserIdentityBlock(
+                    `${staff.first_name || staff.firstName} ${staff.last_name || staff.lastName || ''}`,
+                    initials,
+                    null, // Pass null to prevent recursive nesting if they click their own avatar here
+                    'staff'
+                );
+
+                // Fetch their observations
+                const { data: anecdotes } = await ApiService.getAnecdotesByTeacher(staffId, me.school_id);
+                document.getElementById('obs-count').textContent = anecdotes ? anecdotes.length : 0;
+
+                document.getElementById('staff-details').classList.remove('opacity-0');
+
+                // Global Navigation
+                ApiService.initGlobalNavigation();
+
+            } catch (err) {
+                console.error("Staff profile error:", err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initStaffProfile);
+    </script>
+</body>
+</html>

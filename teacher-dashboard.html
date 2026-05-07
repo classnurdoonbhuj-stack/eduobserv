@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <title>Teacher Observation Dashboard</title>
+    <style>
+        :root {
+            --primary-glow: rgba(38, 23, 207, 0.15);
+            --stage-bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: var(--stage-bg);
+            color: #1e293b;
+        }
+
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border-radius: 16px;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400;
+            line-height: 1;
+            vertical-align: middle;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .pulse-red {
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 font-display text-slate-900 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-white/5 sticky top-0 h-screen transition-all z-50">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="text-white flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-none">EduObserve</h1>
+                        <span class="text-[10px] text-indigo-200/50 font-bold uppercase tracking-widest mt-1">Teacher Hub</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 mt-4">
+                    <a href="teacher-dashboard.html" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">grid_view</span> Dashboard
+                    </a>
+                    <a href="new-observation.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">history_edu</span> New Observation
+                    </a>
+                    <a href="students.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">groups</span> My Students
+                    </a>
+                    <a href="phrase-library.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">settings</span> Library
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/5">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-200 flex items-center justify-center font-bold text-xs" id="sidebar-initials">TS</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white truncate" id="sidebar-user-name">Teacher Name</p>
+                        <p class="text-[9px] text-indigo-300/60 font-medium uppercase tracking-tighter">Class Teacher</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200 h-16 flex items-center px-6 justify-between">
+                <div class="lg:hidden flex items-center gap-4">
+                    <button class="p-2 -ml-2 text-slate-600">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <h2 class="font-bold text-sm">EduObserve</h2>
+                </div>
+
+                <div class="hidden lg:block">
+                    <h2 class="text-sm font-bold text-slate-700">Teacher Observation Center</h2>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">search</span>
+                    </button>
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors relative">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">notifications</span>
+                        <span class="absolute top-2 right-2 size-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 mx-1"></div>
+                    <div class="flex items-center gap-3 ml-2" id="header-profile-block">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs font-bold text-slate-900" id="headerUserName">Loading...</p>
+                            <p class="text-[10px] text-primary font-semibold uppercase tracking-tighter">Certified Teacher</p>
+                        </div>
+                        <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold" id="headerAvatar">
+                            ?
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-8">
+                <div class="mb-8 p-4 bg-primary/5 rounded-xl border border-primary/10 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                        </div>
+                        <div>
+                            <span class="text-sm font-bold text-primary">Smart Suggestions Enabled</span>
+                            <p class="text-[10px] text-slate-500 font-medium">AI is ready to assist with your observation notes</p>
+                        </div>
+                    </div>
+                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-widest hidden sm:block">CCE Standards Compliance</div>
+                </div>
+            <div class="px-4 py-2">
+                <div class="bg-primary/5 dark:bg-primary/10 p-4 rounded-xl border border-primary/10">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-primary mb-2">Select Class &amp; Section</label>
+                    <div class="flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <select id="class-select" onchange="saveClassContext()"
+                                class="w-full bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-lg py-3 px-4 text-sm font-medium appearance-none outline-none focus:ring-primary focus:border-primary">
+                                <option value="" disabled selected>Select Class</option>
+                                <option value="Nursery">Nursery</option>
+                                <option value="LKG">LKG</option>
+                                <option value="UKG">UKG</option>
+                                <option value="Class 1">Class 1</option>
+                                <option value="Class 2">Class 2</option>
+                                <option value="Class 3">Class 3</option>
+                                <option value="Class 4">Class 4</option>
+                                <option value="Class 5">Class 5</option>
+                                <option value="Class 6">Class 6</option>
+                                <option value="Class 7">Class 7</option>
+                                <option value="Class 8">Class 8</option>
+                                <option value="Class 9">Class 9</option>
+                                <option value="Class 10">Class 10</option>
+                                <option value="Class 11">Class 11</option>
+                                <option value="Class 12">Class 12</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
+                                <span class="material-symbols-outlined text-sm">unfold_more</span>
+                            </div>
+                        </div>
+                        <div class="relative flex-1">
+                            <select id="section-select" onchange="saveClassContext()"
+                                class="w-full bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 rounded-lg py-3 px-4 text-sm font-medium appearance-none outline-none focus:ring-primary focus:border-primary">
+                                <option value="" disabled selected>Select Section</option>
+                                <option value="Sec A">Sec A</option>
+                                <option value="Sec B">Sec B</option>
+                                <option value="Sec C">Sec C</option>
+                                <option value="Sec D">Sec D</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-slate-400">
+                                <span class="material-symbols-outlined text-sm">unfold_more</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="px-4 py-6 flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-lg">Quick Actions</h3>
+                </div>
+                <button onclick="openNewObservation()"
+                    class="w-full bg-primary text-white py-4 px-6 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-95 transition-transform">
+                    <span class="material-symbols-outlined">add_circle</span>
+                    New Observation
+                </button>
+            </div>
+            <div class="px-4 py-2">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-lg">Student List</h3>
+                    <button onclick="window.location.href='students.html'"
+                        class="text-primary text-sm font-semibold">View All</button>
+                </div>
+                <!-- live student list populated via JS -->
+                <div id="student-grid" class="grid grid-cols-4 gap-4">
+                    <div class="col-span-4 py-4 text-center text-slate-400 text-sm flex flex-col items-center gap-2">
+                        <span class="material-symbols-outlined animate-spin">autorenew</span>
+                        Loading students...
+                    </div>
+                </div>
+            </div>
+            <div class="px-4 py-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-lg">My Recent Observations</h3>
+                    <span id="obs-count" class="text-[10px] text-slate-400 font-medium"></span>
+                </div>
+                <div
+                    class="flex items-center gap-2 mb-4 p-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800">
+                    <span class="material-symbols-outlined text-slate-400 text-sm">info</span>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">You can only edit or delete observations
+                        you have created.</p>
+                </div>
+                <div id="obs-list" class="space-y-3">
+                    <div class="py-4 text-center text-slate-400 text-sm flex flex-col items-center gap-2">
+                        <span class="material-symbols-outlined animate-spin">autorenew</span>
+                        Loading observations...
+                    </div>
+                </div>
+            </div>
+        </main>
+        </div>
+    </div>
+    <script src="api.js"></script>
+    <script>
+        async function initApp() {
+            try {
+                const me = await ApiService.requireRole(['teacher']);
+                if (!me) return;
+
+                // Populate user info
+                if (me) {
+                    const fullName = `${me.first_name} ${me.last_name || ''}`.trim();
+                    const initials = (me.first_name[0] + (me.last_name ? me.last_name[0] : '')).toUpperCase();
+
+                    document.querySelector("h2.text-2xl").innerHTML = `Hello, ${me.first_name} <span class="text-sm font-normal text-slate-400">(${me.role || 'Teacher'})</span>`;
+
+                    const nameEl = document.getElementById('headerUserName');
+                    const sidebarNameEl = document.getElementById('sidebar-user-name');
+                    const avatarEl = document.getElementById('headerAvatar');
+                    const sidebarInitials = document.getElementById('sidebar-initials');
+
+                    if (nameEl) nameEl.textContent = fullName;
+                    if (sidebarNameEl) sidebarNameEl.textContent = fullName;
+                    if (avatarEl) avatarEl.textContent = initials;
+                    if (sidebarInitials) sidebarInitials.textContent = initials;
+                }
+
+                // Global Navigation
+                ApiService.initGlobalNavigation();
+                // Load classes 
+                const classSelect = document.getElementById('class-select');
+                const sectionSelect = document.getElementById('section-select');
+                
+                // Restore previous selection if it exists
+                const savedClass = localStorage.getItem('eduobserv_classId');
+                const savedSection = localStorage.getItem('eduobserv_sectionId');
+                
+                if (savedClass) classSelect.value = savedClass;
+                if (savedSection) sectionSelect.value = savedSection;
+
+                return me; // Explicitly return 'me' for the override
+            } catch (error) {
+                console.warn("Dashboard init warning (non-critical):", error);
+            }
+        }
+
+        function saveClassContext() {
+            const classSelect = document.getElementById('class-select');
+            const sectionSelect = document.getElementById('section-select');
+            
+            const classVal = classSelect ? classSelect.value : '';
+            const sectionVal = sectionSelect ? sectionSelect.value : '';
+            
+            localStorage.setItem('eduobserv_classId', classVal);
+            localStorage.setItem('eduobserv_sectionId', sectionVal);
+            
+            if (classVal && sectionVal) {
+                const combinedName = `${classVal} - ${sectionVal}`;
+                localStorage.setItem('eduobserv_className', combinedName);
+            }
+
+            // Re-filter the student grid whenever selection changes
+            renderStudentGrid();
+        }
+
+        function openNewObservation(studentId = '') {
+            const classSelect = document.getElementById('class-select');
+            const sectionSelect = document.getElementById('section-select');
+            
+            const classId = classSelect ? classSelect.value : (localStorage.getItem('eduobserv_classId') || '');
+            const sectionId = sectionSelect ? sectionSelect.value : (localStorage.getItem('eduobserv_sectionId') || '');
+            const className = localStorage.getItem('eduobserv_className') || '';
+            
+            const params = new URLSearchParams({ classId, sectionId, className });
+            if (studentId) params.append('studentId', studentId);
+            window.location.href = `new-observation.html?${params.toString()}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            const sel = document.getElementById('class-select');
+            if (sel) sel.addEventListener('change', saveClassContext);
+            const selSec = document.getElementById('section-select');
+            if (selSec) selSec.addEventListener('change', saveClassContext);
+        });
+
+        function initials(name) {
+            if (!name) return 'S';
+            return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+        }
+
+        function getColorForName(name) {
+            if (!name) return 'bg-slate-200 text-slate-600';
+            const colors = ['bg-primary/20 text-primary', 'bg-rose-100 text-rose-600', 'bg-amber-100 text-amber-600', 'bg-emerald-100 text-emerald-600', 'bg-sky-100 text-sky-600', 'bg-fuchsia-100 text-fuchsia-600'];
+            return colors[Math.abs(name.charCodeAt(0) % colors.length)];
+        }
+
+        let _allDashboardStudents = [];
+
+        async function loadLiveStudents(schoolId, teacherId) {
+            const grid = document.getElementById('student-grid');
+            if (!grid) return;
+            // Fetch students — pass teacherId so the API can scope the result
+            const { data: students } = await ApiService.getStudentsBySchool(schoolId, teacherId);
+            _allDashboardStudents = students || [];
+            renderStudentGrid();
+        }
+
+        function renderStudentGrid() {
+            const grid = document.getElementById('student-grid');
+            if (!grid) return;
+
+            const classVal = (document.getElementById('class-select')?.value || '').trim();
+            const sectionVal = (document.getElementById('section-select')?.value || '').trim();
+
+            let filtered = _allDashboardStudents;
+            if (classVal) filtered = filtered.filter(s => s.grade === classVal);
+            if (sectionVal) filtered = filtered.filter(s => s.section === sectionVal);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-4 text-center py-4 text-slate-400 text-sm">No students found for ${classVal || 'all classes'}${sectionVal ? ' - ' + sectionVal : ''}.</div>`;
+                return;
+            }
+
+            // Cap at 8 for the grid view
+            const displayStudents = filtered.slice(0, 8);
+            grid.innerHTML = displayStudents.map(student => {
+                const initials = student.first_name[0] + (student.last_name ? student.last_name[0] : '');
+                return `
+                <div class="flex flex-col items-center gap-1 relative" id="student-card-${student.id}">
+                    ${ApiService.renderUserIdentityBlock(`${student.first_name} ${student.last_name || ''}`, initials, student.id, 'student')}
+                    <button onclick="openNewObservation('${student.id}')" class="text-[9px] text-primary hover:underline mt-1 font-bold">New Obs</button>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ── Category icons & colors ──────────────────────────────────────────
+        const catStyles = {
+            'Social-Emotional': { icon: 'emoji_emotions', bg: 'bg-emerald-100', text: 'text-emerald-600' },
+            'Literacy': { icon: 'menu_book', bg: 'bg-blue-100', text: 'text-blue-600' },
+            'Mathematics': { icon: 'calculate', bg: 'bg-purple-100', text: 'text-purple-600' },
+            'Behavior': { icon: 'warning', bg: 'bg-orange-100', text: 'text-orange-600' },
+            'Physical Development': { icon: 'directions_run', bg: 'bg-teal-100', text: 'text-teal-600' },
+            'Critical Thinking': { icon: 'psychology', bg: 'bg-indigo-100', text: 'text-indigo-600' },
+            'Communication': { icon: 'chat', bg: 'bg-sky-100', text: 'text-sky-600' },
+        };
+
+        function timeAgo(isoString) {
+            const diff = Date.now() - new Date(isoString).getTime();
+            const mins = Math.floor(diff / 60000);
+            if (mins < 1) return 'Just now';
+            if (mins < 60) return `${mins} min ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs} hour${hrs > 1 ? 's' : ''} ago`;
+            return `${Math.floor(hrs / 24)} day${Math.floor(hrs / 24) > 1 ? 's' : ''} ago`;
+        }
+
+        async function loadRecentObservations(me) {
+            const list = document.getElementById('obs-list');
+            const countEl = document.getElementById('obs-count');
+            if (!list || !me) return;
+
+            // Fetch live anecdotes for this teacher in this school
+            const { data: dbAnecdotes } = await ApiService.getAnecdotesByTeacher(me.id, me.school_id);
+
+            if (!dbAnecdotes || dbAnecdotes.length === 0) {
+                list.innerHTML = `
+                    <div class="py-8 text-center bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+                        <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">history_edu</span>
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">No observations recorded yet.</p>
+                    </div>
+                `;
+                if (countEl) countEl.textContent = '0 entries';
+                return;
+            }
+
+            // Show real saved observations (newest first)
+            const sorted = dbAnecdotes.slice(0, 10);
+            if (countEl) countEl.textContent = `${dbAnecdotes.length} total`;
+
+            list.innerHTML = sorted.map(obs => {
+                const cat = obs.domain_tag || obs.category || 'General';
+                const style = catStyles[cat] || { icon: 'edit_note', bg: 'bg-slate-100', text: 'text-slate-600' };
+                const snippet = (obs.ai_text || obs.strength || obs.support || obs.content || 'No notes added.').slice(0, 80) + '...';
+                const ago = obs.created_at ? timeAgo(obs.created_at) : 'Recently';
+                const studentInitials = (obs.student_name || 'S').substring(0, 2).toUpperCase();
+                return `
+                <div class="flex gap-4 p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
+                    <div class="size-10 rounded-lg ${style.bg} flex items-center justify-center ${style.text} shrink-0">
+                        <span class="material-symbols-outlined">${style.icon}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="mb-1">
+                            ${ApiService.renderUserIdentityBlock(obs.student_name || 'Student', studentInitials, obs.student_id, 'student')}
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">${cat}</p>
+                        <p class="text-xs text-slate-500 line-clamp-1">${snippet}</p>
+                        <span class="text-[10px] text-slate-400 mt-1 block">${ago}</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function demoCard(icon, bg, textCol, name, cat, snippet, time) {
+            return `<div class="flex gap-4 p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
+                <div class="size-10 rounded-lg ${bg} flex items-center justify-center ${textCol} shrink-0">
+                    <span class="material-symbols-outlined">${icon}</span>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-bold">${name} — ${cat}</p>
+                    <p class="text-xs text-slate-500 line-clamp-1">${snippet}</p>
+                    <span class="text-[10px] text-slate-400 mt-1 block">${time}</span>
+                </div>
+            </div>`;
+        }
+
+        function subscribeToTeacherAlerts(schoolId) {
+            ApiService.subscribeToRedFlags(schoolId, (payload) => {
+                const studentId = payload.student_id;
+                const card = document.getElementById(`student-card-${studentId}`);
+                if (card && !card.querySelector('.red-flag-icon')) {
+                    const icon = document.createElement('div');
+                    icon.className = 'red-flag-icon absolute top-0 -right-2 size-5 bg-rose-500 rounded-full flex items-center justify-center text-white border-2 border-slate-50 shadow-sm z-10 pulse-red';
+                    icon.innerHTML = '<span class="material-symbols-outlined text-[12px] font-bold">priority_high</span>';
+                    
+                    card.appendChild(icon);
+                }
+            });
+        }
+
+        // Hook up data loading into initApp — SCOPED TO THIS TEACHER
+        const _origInitApp = initApp;
+        initApp = async function () {
+            const me = await _origInitApp();
+            // Re-read the current session (set by requireRole in _origInitApp)
+            const session = ApiService.getSession();
+            if (session && session.school_id) {
+                // Pass teacher ID for data scoping — teacher sees ONLY their students
+                loadLiveStudents(session.school_id, session.id);
+                loadRecentObservations(session);
+                subscribeToTeacherAlerts(session.school_id);
+            }
+        };
+    </script>
+</body>
+
+</html>

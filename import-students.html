@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Import Students - Admin Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#f8fafc] font-display text-slate-900 min-h-screen">
+<div class="max-w-4xl mx-auto bg-white shadow-sm border-x border-slate-200 min-h-screen">
+<!-- Header -->
+<div class="flex items-center bg-white p-4 border-b border-slate-200 sticky top-0 z-10">
+<button class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+<span class="material-symbols-outlined align-middle">arrow_back</span>
+</button>
+<div class="ml-2">
+<h1 class="text-xl font-bold leading-tight">Import Students</h1>
+<p class="text-xs text-slate-500 dark:text-slate-400">School Admin &amp; Super Admin Only</p>
+</div>
+</div>
+<!-- Progress Stepper -->
+<div class="flex items-center justify-between px-8 py-8">
+<div class="flex flex-col items-center gap-2 group">
+<div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold">1</div>
+<span class="text-xs font-semibold text-primary">Upload</span>
+</div>
+<div class="flex-1 h-0.5 bg-primary/20 mx-4 mb-6"></div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 flex items-center justify-center font-bold">2</div>
+<span class="text-xs font-medium text-slate-500">Mapping</span>
+</div>
+<div class="flex-1 h-0.5 bg-slate-200 dark:bg-slate-800 mx-4 mb-6"></div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 flex items-center justify-center font-bold">3</div>
+<span class="text-xs font-medium text-slate-500">Preview</span>
+</div>
+<div class="flex-1 h-0.5 bg-slate-200 dark:bg-slate-800 mx-4 mb-6"></div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 flex items-center justify-center font-bold">4</div>
+<span class="text-xs font-medium text-slate-500">Import</span>
+</div>
+</div>
+<div class="px-4 space-y-6">
+<!-- Step 1: Upload Content (Active) -->
+<div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h2 class="text-lg font-bold">Step 1: Upload File</h2>
+<p class="text-sm text-slate-500">Prepare your student list in Excel format.</p>
+</div>
+<button class="flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+<span class="material-symbols-outlined text-lg">download</span>
+                        Download Sample Template
+                    </button>
+</div>
+<div class="border-2 border-dashed border-primary/30 bg-primary/5 rounded-xl p-12 flex flex-col items-center text-center">
+<div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-primary text-4xl">upload_file</span>
+</div>
+<p class="text-lg font-bold mb-1">Drag &amp; drop file here</p>
+<p class="text-sm text-slate-500 mb-6">Only .xlsx files are accepted (Max 5MB)</p>
+<button class="bg-primary text-white px-6 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
+                        Browse Files
+                    </button>
+</div>
+<!-- File State (Visible after upload) -->
+<div class="mt-6 flex items-center p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-800">
+<span class="material-symbols-outlined text-green-600 mr-3">description</span>
+<div class="flex-1">
+<p class="text-sm font-medium">students_list_2024_batch_A.xlsx</p>
+<p class="text-xs text-slate-500">124 KB • Ready to process</p>
+</div>
+<button class="text-slate-400 hover:text-red-500">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+</div>
+<!-- Step 2 Preview: Column Mapping (Simplified View) -->
+<div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 opacity-50">
+<h2 class="text-lg font-bold mb-4">Step 2: Column Mapping</h2>
+<div class="space-y-3">
+<div class="grid grid-cols-2 gap-4 items-center p-3 border border-slate-100 dark:border-slate-800 rounded-lg">
+<div class="text-sm font-medium text-slate-600 dark:text-slate-400">Excel Column: "Full Name"</div>
+<div class="text-sm font-bold text-primary">Mapped to: Student Name</div>
+</div>
+<div class="grid grid-cols-2 gap-4 items-center p-3 border border-slate-100 dark:border-slate-800 rounded-lg">
+<div class="text-sm font-medium text-slate-600 dark:text-slate-400">Excel Column: "Class ID"</div>
+<div class="text-sm font-bold text-primary">Mapped to: Class *</div>
+</div>
+</div>
+</div>
+<!-- Step 3 Preview: Validation (Simplified View) -->
+<div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 opacity-50">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-lg font-bold">Step 3: Validation Preview</h2>
+<span class="bg-red-100 text-red-700 text-xs px-2 py-1 rounded-full font-bold">2 Errors Found</span>
+</div>
+<div class="h-20 bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700 flex items-center justify-center italic text-slate-400">
+                    Preview table will appear here...
+                </div>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center justify-between pt-4">
+<button class="px-6 py-2 text-sm font-bold text-slate-500 hover:text-slate-700 transition-colors">
+                    Cancel Import
+                </button>
+<div class="flex gap-3">
+<button class="px-8 py-3 bg-primary text-white rounded-lg font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-transform">
+                        Next: Mapping
+                    </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Navigation Bar -->
+<div class="fixed bottom-0 w-full max-w-4xl bg-white border-t border-slate-200 px-4 py-2 flex justify-between items-center z-50">
+<a class="flex flex-1 flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<p class="text-[10px] font-medium">Dashboard</p>
+</a>
+<a class="flex flex-1 flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined fill-1">group</span>
+<p class="text-[10px] font-medium">Students</p>
+</a>
+<a class="flex flex-1 flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">work</span>
+<p class="text-[10px] font-medium">Staff</p>
+</a>
+<a class="flex flex-1 flex-col items-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">settings</span>
+<p class="text-[10px] font-medium">Settings</p>
+</a>
+</div>
+</body></html>

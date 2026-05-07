@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#f8fafc] text-slate-900 font-display min-h-screen">
+<div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden max-w-3xl mx-auto shadow-sm bg-white border-x border-slate-200">
+<!-- Top Navigation -->
+<div class="flex items-center bg-white border-b border-slate-200 p-4 sticky top-0 z-10">
+<div class="text-primary flex size-10 shrink-0 items-center justify-center cursor-pointer hover:bg-primary/10 rounded-full transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-tight flex-1 ml-2">Preview Generated Anecdotes</h2>
+<div class="text-slate-500 dark:text-slate-400">
+<span class="material-symbols-outlined">more_vert</span>
+</div>
+</div>
+<!-- Selection Status Banner -->
+<div class="flex flex-col gap-3 p-6 bg-slate-50 border-b border-slate-100">
+<div class="flex gap-6 justify-between items-center">
+<p class="text-slate-900 text-base font-semibold">4 Students Selected</p>
+<span class="px-2 py-1 rounded bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">4 of 4 Ready</span>
+</div>
+<div class="relative h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+<div class="absolute left-0 top-0 h-full rounded-full bg-primary" style="width: 100%;"></div>
+</div>
+<p class="text-slate-500 text-sm font-medium">All variations successfully generated for the review period.</p>
+</div>
+<!-- Scrollable List of Anecdote Cards -->
+<div class="flex flex-col gap-6 p-4 md:p-6 pb-32">
+<!-- Card 1 -->
+<div class="group flex flex-col items-stretch justify-start rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+<div class="flex flex-col @md:flex-row">
+<div class="w-full @md:w-48 h-48 @md:h-auto bg-center bg-no-repeat bg-cover" data-alt="Portrait of student Aiden Thompson smiling in a classroom" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBGAj2VcGth3rcTJa2ZfA4fm49buuEDMgznznfmGqPaensJzpYgobcd6aZXwethfVV_He--dXEojfzUW5ggFxxBz3PvObS6lqFiTC_DIVRoBpS6JOf8kh--p3w0uGYL_sYjzwMDtfu_jO1TvUGVB3ky7ULtKbhujNzVkXTjEy009ge_ddoiQUkh-28Sm16_3rl90CPFyC_o4hk2SYYttMdEdYKKGzLQqWOm8A80I7CrvxjF8AJnU_0dxjjr8CYEywOLWCMtVAUmyus");'>
+</div>
+<div class="flex flex-1 flex-col p-5">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-slate-900 text-lg font-bold">Aiden Thompson</h3>
+<span class="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-1 rounded">Grade 4-B</span>
+</div>
+<div class="mb-4">
+<label class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1 block">Generated Narrative</label>
+<textarea class="w-full bg-slate-50 border-none rounded-lg text-slate-700 text-sm leading-relaxed p-3 focus:ring-2 focus:ring-primary min-h-[100px] resize-none" spellcheck="false">Aiden demonstrated exceptional problem-solving skills during the group robotics challenge. He collaborated effectively with peers to troubleshoot the sensor logic and showed great resilience when initial designs failed.</textarea>
+</div>
+<div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+<button class="flex items-center gap-1.5 text-slate-500 hover:text-red-500 transition-colors text-sm font-semibold">
+<span class="material-symbols-outlined text-lg">delete</span>
+                                Remove
+                            </button>
+<div class="flex gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-lg">refresh</span>
+                                    Regenerate
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group flex flex-col items-stretch justify-start rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+<div class="flex flex-col @md:flex-row">
+<div class="w-full @md:w-48 h-48 @md:h-auto bg-center bg-no-repeat bg-cover" data-alt="Portrait of student Bella Garcia with braided hair" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAsPeetnhKQGSHgyz4p0hpX_H8_pUwgBpumRT6r0yhwJC9saQmujou2V-da8UNiEB3qV8jZP4IYuctXEUEzKuhYfSly3bNwg8LiQ-DNmMb4w8N_-4ztSKeQ4k5X7mfLYHps14VA8r6z10QkzVeYspGFVaNRtZpOsMLtKsy-OM08u_0VBkSf8y9ceIuFlO05HV5ODc40HtlfV0b8Ij0JRUBHwtVr77Rc-is7v3taVBUIMLa6-MrJ7I4jwfRTVpEeKJf-VU5kwmKLc54");'>
+</div>
+<div class="flex flex-1 flex-col p-5">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-slate-900 text-lg font-bold">Bella Garcia</h3>
+<span class="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-1 rounded">Grade 4-B</span>
+</div>
+<div class="mb-4">
+<label class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1 block">Generated Narrative</label>
+<textarea class="w-full bg-slate-50 border-none rounded-lg text-slate-700 text-sm leading-relaxed p-3 focus:ring-2 focus:ring-primary min-h-[100px] resize-none" spellcheck="false">Bella's creative writing piece showed a sophisticated use of metaphor and descriptive language. Her narrative structure was both engaging and well-paced, reflecting significant growth in her literary composition skills.</textarea>
+</div>
+<div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+<button class="flex items-center gap-1.5 text-slate-500 hover:text-red-500 transition-colors text-sm font-semibold">
+<span class="material-symbols-outlined text-lg">delete</span>
+                                Remove
+                            </button>
+<div class="flex gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-lg">refresh</span>
+                                    Regenerate
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group flex flex-col items-stretch justify-start rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+<div class="flex flex-col @md:flex-row">
+<div class="w-full @md:w-48 h-48 @md:h-auto bg-center bg-no-repeat bg-cover" data-alt="Portrait of student Julian Chen looking thoughtful" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAUruxFHAdH-I__RkhVPrQQ26liP3r8GKaW8LUJZ948OVRVUfF3U8wGErbSi2nAVbG17zehYXAhFy0bgYs8NB4r3XS8qoedmNpQ1rNU99FQtsRJvK_Dr2bWN6nJOSdtqTUBoh2b6KXJ55kyR-0KRatDRlESHgqy9WweyUWjUpszW2SqCBei61NE7LtSkjrwhs_H0awfg5DsiyAlzi_uxp14zEjBqlBKbIWpacTt1eDsIo6k996EL2V5aRb7YswHnwvlLyol8hlBofo");'>
+</div>
+<div class="flex flex-1 flex-col p-5">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-slate-900 text-lg font-bold">Julian Chen</h3>
+<span class="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-1 rounded">Grade 4-B</span>
+</div>
+<div class="mb-4">
+<label class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1 block">Generated Narrative</label>
+<textarea class="w-full bg-slate-50 border-none rounded-lg text-slate-700 text-sm leading-relaxed p-3 focus:ring-2 focus:ring-primary min-h-[100px] resize-none" spellcheck="false">Julian has made consistent progress in mathematics this term. His ability to explain complex fractions using visual models has been a highlight, often helping his teammates grasp difficult concepts during peer-tutoring sessions.</textarea>
+</div>
+<div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+<button class="flex items-center gap-1.5 text-slate-500 hover:text-red-500 transition-colors text-sm font-semibold">
+<span class="material-symbols-outlined text-lg">delete</span>
+                                Remove
+                            </button>
+<div class="flex gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-lg">refresh</span>
+                                    Regenerate
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="group flex flex-col items-stretch justify-start rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden">
+<div class="flex flex-col @md:flex-row">
+<div class="w-full @md:w-48 h-48 @md:h-auto bg-center bg-no-repeat bg-cover" data-alt="Portrait of student Maya Patel with glasses" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBcQTCTtR-RsY111xkRYdgWQOaIAJTJrhPfAmTCqWLVwr7v1t9ueB1NOPbklTfbUt8TjfmD-1LFjSgFHDT60rYX0NO4nD3-mQGTbKn-Z2iGk-netNxGNHOWiltfa2aWapMIbAF2QtCnudDMUIbOLr38ah8Wj8FR12CNaNgBQEy-nV46yMnnFMvYlQW0AVBZw48lwxReM4ZG7GtJVC6oJrQwgOmBCHuSKL42CNLStrjFXlam6UYc1MuK90Il37ZkTK5rrPWLBXVN51Y");'>
+</div>
+<div class="flex flex-1 flex-col p-5">
+<div class="flex justify-between items-start mb-2">
+<h3 class="text-slate-900 text-lg font-bold">Maya Patel</h3>
+<span class="text-xs font-medium text-slate-400 bg-slate-100 px-2 py-1 rounded">Grade 4-B</span>
+</div>
+<div class="mb-4">
+<label class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1 block">Generated Narrative</label>
+<textarea class="w-full bg-slate-50 border-none rounded-lg text-slate-700 text-sm leading-relaxed p-3 focus:ring-2 focus:ring-primary min-h-[100px] resize-none" spellcheck="false">Maya's curiosity in science lab has been infectious. She asks insightful questions and maintains an organized lab journal, meticulously documenting her observations on plant growth cycles throughout the semester.</textarea>
+</div>
+<div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+<button class="flex items-center gap-1.5 text-slate-500 hover:text-red-500 transition-colors text-sm font-semibold">
+<span class="material-symbols-outlined text-lg">delete</span>
+                                Remove
+                            </button>
+<div class="flex gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+<span class="material-symbols-outlined text-lg">refresh</span>
+                                    Regenerate
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Sticky Bottom Actions -->
+<div class="fixed bottom-0 left-0 right-0 max-w-3xl mx-auto p-4 bg-white/80 backdrop-blur-md border-t border-slate-200 flex gap-4 items-center">
+<button class="flex-1 min-w-[120px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-slate-100 text-slate-900 text-base font-bold hover:bg-slate-200 transition-colors">
+                Back to Selection
+            </button>
+<button class="flex-[2] min-w-[180px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-primary text-white text-base font-bold shadow-lg shadow-primary/25 hover:brightness-110 active:scale-95 transition-all flex gap-2">
+<span class="material-symbols-outlined">save</span>
+                Confirm &amp; Save All
+            </button>
+</div>
+</div>
+</body></html>

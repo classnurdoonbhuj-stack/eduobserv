@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>EduObserv — Super Admin</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { primary: "#2617cf", "background-light": "#f6f6f8", "background-dark": "#121121" },
+                    fontFamily: { display: ["Inter", "sans-serif"] }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100dvh;
+        }
+
+        .msym {
+            font-family: 'Material Symbols Outlined';
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            line-height: 1;
+            vertical-align: middle;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .nav-link.active {
+            background: rgba(38, 23, 207, 0.1);
+            color: #2617cf;
+            font-weight: 700;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .badge-enterprise {
+            background: #2617cf;
+            color: #fff;
+        }
+
+        .badge-pro {
+            background: #475569;
+            color: #fff;
+        }
+
+        .badge-starter {
+            background: #94a3b8;
+            color: #fff;
+        }
+
+        .badge-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-trial {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .badge-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-error {
+            background: #fee2e2;
+            color: #991b1b;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid #2617cf;
+            border-color: #2617cf;
+        }
+
+        .school-card-new {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Skeleton loader */
+        .skeleton {
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Fix icon / title overlap */
+        .page-header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-header .msym {
+            flex-shrink: 0;
+            font-size: 1.5rem;
+            color: #2617cf;
+        }
+    </style>
+</head>
+
+<body class="bg-[#f8fafc] font-display text-slate-900 min-h-screen">
+
+    <!-- ===================== ADD SCHOOL MODAL ===================== -->
+    <div class="modal-overlay" id="addSchoolModal">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
+            <div class="bg-primary px-6 py-4 flex items-center justify-between">
+                <h2 class="text-white font-bold text-lg flex items-center gap-2"><span class="msym">add_business</span>
+                    Add New School</h2>
+                <button onclick="closeModal()" class="text-white/80 hover:text-white"><span
+                        class="msym">close</span></button>
+            </div>
+            <form id="addSchoolForm" class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-semibold mb-1">School Name <span
+                                class="text-red-500">*</span></label>
+                        <input id="f-name" type="text" placeholder="e.g. Greenfield Academy" required
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm" />
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-semibold mb-1">School Email <span
+                                class="text-red-500">*</span></label>
+                        <input id="f-email" type="email" placeholder="admin@school.edu" required
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Admin Name <span
+                                class="text-red-500">*</span></label>
+                        <input id="f-adminName" type="text" placeholder="Full name" required
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Admin Email <span
+                                class="text-red-500">*</span></label>
+                        <input id="f-adminEmail" type="email" placeholder="admin@email.com" required
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Subscription Plan</label>
+                        <select id="f-plan"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm">
+                            <option value="Starter">Starter — $99/mo</option>
+                            <option value="Pro Plan">Pro Plan — $249/mo</option>
+                            <option value="Enterprise">Enterprise — $499/mo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Status</label>
+                        <select id="f-status"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm">
+                            <option value="Active">Active</option>
+                            <option value="Trial">Trial</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="formError" class="text-red-500 text-sm hidden">Please fill in all required fields.</div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeModal()"
+                        class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800">Cancel</button>
+                    <button type="submit"
+                        class="px-6 py-2 rounded-lg bg-primary text-white text-sm font-bold hover:opacity-90 transition-opacity flex items-center gap-2"><span
+                            class="msym">save</span> Save School</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== SHELL ===================== -->
+    <div class="flex min-h-screen">
+
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-white/5 sticky top-0 h-screen transition-all z-50">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="text-white flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">shield_person</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-none">EduObserve</h1>
+                        <span class="text-[10px] text-indigo-200/50 font-bold uppercase tracking-widest mt-1">Super Admin Shell</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 mt-4" id="sidebarNav">
+                    <a class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer" data-page="dashboard">
+                        <span class="material-symbols-outlined">dashboard</span> Dashboard
+                    </a>
+                    <a class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer" data-page="schools">
+                        <span class="material-symbols-outlined">school</span> Schools
+                    </a>
+                    <a class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer" data-page="subscriptions">
+                        <span class="material-symbols-outlined">payments</span> Subscriptions
+                    </a>
+                    <a class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer" data-page="roles">
+                        <span class="material-symbols-outlined">admin_panel_settings</span> Roles
+                    </a>
+                    <a class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer" data-page="audit">
+                        <span class="material-symbols-outlined">receipt_long</span> Audit Logs
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/5">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div class="w-10 h-10 rounded-full bg-indigo-500/20 text-indigo-200 flex items-center justify-center font-bold text-sm">SA</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white truncate">Super Admin</p>
+                        <p class="text-[9px] text-indigo-300/60 font-medium uppercase tracking-tighter">System Owner</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200 h-16 flex items-center px-6 justify-between">
+                <div class="lg:hidden flex items-center gap-4">
+                    <button class="p-2 -ml-2 text-slate-600">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <h2 class="font-bold text-sm">EduObserve</h2>
+                </div>
+
+                <div class="hidden lg:block">
+                    <h2 class="font-bold text-slate-800" id="headerPageTitle">Super Admin Dashboard</h2>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">search</span>
+                    </button>
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors relative">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">notifications</span>
+                        <span class="absolute top-2 right-2 size-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 mx-1"></div>
+                    <div class="flex items-center gap-2 ml-2">
+                        <button onclick="ApiService.logout()" class="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-rose-600 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">logout</span> Sign Out
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto">
+
+            <!-- ===== PAGE: DASHBOARD ===== -->
+            <section id="page-dashboard" class="page-section active p-4 md:p-8 max-w-7xl mx-auto w-full">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div class="page-header">
+                        <span class="msym md:hidden">arrow_back</span>
+                        <div>
+                            <div class="flex items-center gap-3">
+                                <h2 class="text-2xl font-bold">Super Admin Overview</h2>
+                                <span id="connection-status"></span>
+                            </div>
+                            <p class="text-slate-500 text-sm mt-1">Global visibility and school management across all institutions.</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal()"
+                        class="bg-primary text-white px-6 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity">
+                        <span class="msym text-xl">add</span>Add New School
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-2 gap-4 mb-8 lg:grid-cols-5">
+                    <div
+                        class="bg-white p-5 rounded-xl border border-slate-200 flex flex-col gap-1 col-span-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="msym text-primary bg-primary/10 p-2 rounded-lg text-xl">school</span>
+                            <span class="text-green-500 text-xs font-bold flex items-center">+12.5% <span
+                                    class="msym text-xs">trending_up</span></span>
+                        </div>
+                        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Total Schools</p>
+                        <p class="text-3xl font-bold" id="stat-schools">—</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col gap-1 col-span-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="msym text-primary bg-primary/10 p-2 rounded-lg text-xl">groups</span>
+                            <span class="text-green-500 text-xs font-bold flex items-center">+12% <span
+                                    class="msym text-xs">trending_up</span></span>
+                        </div>
+                        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Active Users</p>
+                        <p class="text-3xl font-bold" id="stat-users">0</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col gap-1 col-span-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="msym text-primary bg-primary/10 p-2 rounded-lg text-xl">description</span>
+                            <span class="text-green-500 text-xs font-bold flex items-center">+8.5% <span
+                                    class="msym text-xs">trending_up</span></span>
+                        </div>
+                        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Total Anecdotes</p>
+                        <p class="text-3xl font-bold" id="stat-anecdotes">84,200</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col gap-1 col-span-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="msym text-primary bg-primary/10 p-2 rounded-lg text-xl">payments</span>
+                            <span class="text-green-500 text-xs font-bold flex items-center">+8% <span
+                                    class="msym text-xs">trending_up</span></span>
+                        </div>
+                        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Monthly Revenue</p>
+                        <p class="text-2xl font-bold" id="stat-revenue">$0</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col gap-1 col-span-2 lg:col-span-1">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="msym text-red-500 bg-red-500/10 p-2 rounded-lg text-xl">trending_down</span>
+                            <span class="text-red-500 text-xs font-bold">+0.1%</span>
+                        </div>
+                        <p class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Churn Rate</p>
+                        <p class="text-3xl font-bold">1.2%</p>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart -->
+                <div
+                    class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 mb-8">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold">Platform Revenue Growth</h3>
+                            <p class="text-sm text-slate-500">Historical performance for the last 6 months</p>
+                        </div>
+                        <div
+                            class="flex items-center gap-2 bg-slate-50 p-1 rounded-lg text-xs font-bold">
+                            <button class="px-4 py-1.5 rounded bg-white dark:bg-slate-800 shadow-sm">6M</button>
+                            <button class="px-4 py-1.5 text-slate-500">1Y</button>
+                            <button class="px-4 py-1.5 text-slate-500">All</button>
+                        </div>
+                    </div>
+                    <div class="h-48 w-full relative">
+                        <svg fill="none" height="100%" preserveAspectRatio="none" viewBox="0 0 478 150" width="100%"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M0 109C18 109 18 21 36 21C54 21 54 41 72 41C90 41 90 93 108 93C126 93 126 33 144 33C162 33 162 101 180 101C198 101 198 61 216 61C234 61 234 45 252 45C270 45 270 121 288 121C306 121 306 149 324 149C342 149 342 1 360 1C378 1 378 81 396 81C414 81 414 129 432 129C450 129 450 25 468 25V149H0V109Z"
+                                fill="url(#rg)" />
+                            <path
+                                d="M0 109C18 109 18 21 36 21C54 21 54 41 72 41C90 41 90 93 108 93C126 93 126 33 144 33C162 33 162 101 180 101C198 101 198 61 216 61C234 61 234 45 252 45C270 45 270 121 288 121C306 121 306 149 324 149C342 149 342 1 360 1C378 1 378 81 396 81C414 81 414 129 432 129C450 129 450 25 468 25"
+                                stroke="#2617cf" stroke-linecap="round" stroke-width="3" />
+                            <defs>
+                                <linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="236" x2="236" y1="1"
+                                    y2="149">
+                                    <stop stop-color="#2617cf" stop-opacity="0.2" />
+                                    <stop offset="1" stop-color="#2617cf" stop-opacity="0" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <div class="flex justify-between mt-2">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Jan</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Feb</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Mar</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Apr</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">May</span>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Jun</span>
+                    </div>
+                </div>
+
+                <!-- School Cards Grid -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Recent Schools</h3>
+                    <button onclick="navigate('schools')"
+                        class="text-primary text-sm font-semibold hover:underline flex items-center gap-1">View All
+                        <span class="msym text-sm">arrow_forward</span></button>
+                </div>
+                <div id="dashboardSchoolGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                <!-- Audit Log -->
+                <div
+                    class="mt-10 bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2"><span
+                                class="msym text-slate-400">receipt_long</span>System Audit Log</h3>
+                        <button onclick="navigate('audit')"
+                            class="text-sm text-primary font-semibold hover:underline">View Full Log</button>
+                    </div>
+                    <div id="dashboardAudit" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- ===== PAGE: SCHOOLS ===== -->
+            <section id="page-schools" class="page-section p-4 md:p-8 max-w-7xl mx-auto w-full">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">Schools</h2>
+                        <p class="text-slate-500 text-sm mt-1">Manage all registered institutions.</p>
+                    </div>
+                    <button onclick="openModal()"
+                        class="bg-primary text-white px-6 py-3 rounded-lg font-semibold flex items-center gap-2 shadow-lg shadow-primary/20 hover:opacity-90 transition-opacity">
+                        <span class="msym text-xl">add</span>Add New School
+                    </button>
+                </div>
+                <!-- Search + Filter -->
+                <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                    <div class="relative flex-1">
+                        <span class="msym absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl">search</span>
+                        <input id="schoolSearch" type="text" placeholder="Search schools..."
+                            class="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm"
+                            oninput="renderSchoolsTable()" />
+                    </div>
+                    <select id="schoolFilter"
+                        class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-800 text-sm"
+                        onchange="renderSchoolsTable()">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Trial">Trial</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+                <!-- Table -->
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <table class="w-full text-sm">
+                        <thead
+                            class="bg-slate-50 dark:bg-slate-800 text-slate-500 uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="text-left px-4 py-3">School</th>
+                                <th class="text-left px-4 py-3 hidden md:table-cell">Admin</th>
+                                <th class="text-left px-4 py-3 hidden sm:table-cell">Plan</th>
+                                <th class="text-left px-4 py-3">Status</th>
+                                <th class="text-left px-4 py-3 hidden lg:table-cell">Created</th>
+                                <th class="px-4 py-3"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="schoolsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                    <div id="schoolsEmpty" class="hidden py-16 text-center text-slate-400">
+                        <span class="msym text-5xl block mb-2">school</span>
+                        <p class="font-semibold">No schools yet.</p>
+                        <p class="text-sm mt-1">Click "Add New School" to get started.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== PAGE: SUBSCRIPTIONS ===== -->
+            <section id="page-subscriptions" class="page-section p-4 md:p-8 max-w-7xl mx-auto w-full">
+                <h2 class="text-2xl font-bold mb-2">Subscriptions</h2>
+                <p class="text-slate-500 text-sm mb-6">Revenue breakdown by subscription plan.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" id="planCards"></div>
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <table class="w-full text-sm">
+                        <thead
+                            class="bg-slate-50 dark:bg-slate-800 text-slate-500 uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="text-left px-4 py-3">School</th>
+                                <th class="text-left px-4 py-3">Plan</th>
+                                <th class="text-left px-4 py-3">Status</th>
+                                <th class="text-right px-4 py-3">MRR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subscriptionsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== PAGE: ROLES ===== -->
+            <section id="page-roles" class="page-section p-4 md:p-8 max-w-7xl mx-auto w-full">
+                <h2 class="text-2xl font-bold mb-2">Roles &amp; Permissions</h2>
+                <p class="text-slate-500 text-sm mb-6">Define and manage platform-wide roles.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div
+                                class="w-10 h-10 bg-primary/10 text-primary rounded-lg flex items-center justify-center">
+                                <span class="msym">shield_person</span>
+                            </div>
+                            <div>
+                                <p class="font-bold">Super Admin</p>
+                                <p class="text-xs text-slate-500">Full platform access</p>
+                            </div>
+                            <span class="ml-auto px-2 py-0.5 bg-primary text-white text-[10px] font-bold rounded">1
+                                user</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> Manage all schools</li>
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> View billing &amp; revenue
+                            </li>
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> Impersonate users</li>
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> System configuration</li>
+                        </ul>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div
+                                class="w-10 h-10 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center">
+                                <span class="msym">school</span>
+                            </div>
+                            <div>
+                                <p class="font-bold">School Admin</p>
+                                <p class="text-xs text-slate-500">Manages one school</p>
+                            </div>
+                            <span id="roleSchoolAdminCount"
+                                class="ml-auto px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-[10px] font-bold rounded">0
+                                users</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> Manage own school staff</li>
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> View school analytics</li>
+                            <li class="flex items-center gap-2"><span class="msym text-red-400 text-sm">cancel</span>
+                                Cross-school access</li>
+                            <li class="flex items-center gap-2"><span class="msym text-red-400 text-sm">cancel</span>
+                                Billing access</li>
+                        </ul>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center">
+                                <span class="msym">co_present</span>
+                            </div>
+                            <div>
+                                <p class="font-bold">Teacher</p>
+                                <p class="text-xs text-slate-500">Classroom-level access</p>
+                            </div>
+                            <span
+                                class="ml-auto px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-[10px] font-bold rounded">—
+                                users</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> Create/edit anecdotes</li>
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> View own students</li>
+                            <li class="flex items-center gap-2"><span class="msym text-red-400 text-sm">cancel</span>
+                                Staff management</li>
+                            <li class="flex items-center gap-2"><span class="msym text-red-400 text-sm">cancel</span>
+                                Analytics</li>
+                        </ul>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div
+                                class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center">
+                                <span class="msym">analytics</span>
+                            </div>
+                            <div>
+                                <p class="font-bold">Principal</p>
+                                <p class="text-xs text-slate-500">School-wide observer</p>
+                            </div>
+                            <span
+                                class="ml-auto px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-[10px] font-bold rounded">—
+                                users</span>
+                        </div>
+                        <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> View all anecdotes</li>
+                            <li class="flex items-center gap-2"><span
+                                    class="msym text-green-500 text-sm">check_circle</span> School analytics</li>
+                            <li class="flex items-center gap-2"><span class="msym text-red-400 text-sm">cancel</span>
+                                Edit teacher records</li>
+                            <li class="flex items-center gap-2"><span class="msym text-red-400 text-sm">cancel</span>
+                                Billing</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== PAGE: AUDIT ===== -->
+            <section id="page-audit" class="page-section p-4 md:p-8 max-w-7xl mx-auto w-full">
+                <h2 class="text-2xl font-bold mb-2">System Audit Log</h2>
+                <p class="text-slate-500 text-sm mb-6">Track all significant actions across the platform.</p>
+                <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
+                    <div class="space-y-3" id="fullAuditLog"></div>
+                </div>
+            </section>
+
+            <!-- ===== PAGE: ANALYTICS ===== -->
+            <section id="page-analytics" class="page-section p-4 md:p-8 max-w-7xl mx-auto w-full">
+                <h2 class="text-2xl font-bold mb-2">Platform Analytics</h2>
+                <p class="text-slate-500 text-sm mb-6">Performance metrics and growth trends.</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div
+                        class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                        <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Active Schools</p>
+                        <p class="text-2xl font-bold" id="an-active">0</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                        <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Trial Schools</p>
+                        <p class="text-2xl font-bold" id="an-trial">0</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                        <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Total MRR</p>
+                        <p class="text-2xl font-bold" id="an-mrr">$0</p>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-center">
+                        <p class="text-[10px] text-slate-400 uppercase font-bold mb-1">Avg Plan Value</p>
+                        <p class="text-2xl font-bold" id="an-avg">$0</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h3 class="text-lg font-bold mb-4">Revenue Growth</h3>
+                    <div class="h-48 w-full">
+                        <svg fill="none" height="100%" preserveAspectRatio="none" viewBox="0 0 478 150" width="100%"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M0 109C18 109 18 21 36 21C54 21 54 41 72 41C90 41 90 93 108 93C126 93 126 33 144 33C162 33 162 101 180 101C198 101 198 61 216 61C234 61 234 45 252 45C270 45 270 121 288 121C306 121 306 149 324 149C342 149 342 1 360 1C378 1 378 81 396 81C414 81 414 129 432 129C450 129 450 25 468 25V149H0V109Z"
+                                fill="url(#rg2)" />
+                            <path
+                                d="M0 109C18 109 18 21 36 21C54 21 54 41 72 41C90 41 90 93 108 93C126 93 126 33 144 33C162 33 162 101 180 101C198 101 198 61 216 61C234 61 234 45 252 45C270 45 270 121 288 121C306 121 306 149 324 149C342 149 342 1 360 1C378 1 378 81 396 81C414 81 414 129 432 129C450 129 450 25 468 25"
+                                stroke="#2617cf" stroke-linecap="round" stroke-width="3" />
+                            <defs>
+                                <linearGradient id="rg2" gradientUnits="userSpaceOnUse" x1="236" x2="236" y1="1"
+                                    y2="149">
+                                    <stop stop-color="#2617cf" stop-opacity="0.2" />
+                                    <stop offset="1" stop-color="#2617cf" stop-opacity="0" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            </main>
+        </div>
+    </div><!-- end shell -->
+
+    <script src="api.js"></script>
+    <script>
+        // ===================== DATA STORE =====================
+        const PLAN_PRICES = { 'Starter': 99, 'Pro Plan': 249, 'Enterprise': 499 };
+        const PAGE_TITLES = { dashboard: 'Dashboard', schools: 'Schools', subscriptions: 'Subscriptions', roles: 'Roles & Permissions', audit: 'System Audit', analytics: 'Analytics' };
+
+        let globalSchools = [];
+        let globalAudit = [];
+        let _loadDataTimer = null;
+
+        function showStatSkeletons() {
+            ['stat-schools', 'stat-users', 'stat-anecdotes', 'stat-revenue'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '<span class="skeleton w-12 h-6">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>';
+            });
+        }
+
+        function showConnectionError() {
+            const el = document.getElementById('connection-status');
+            if (el) el.innerHTML = '<span class="badge-error">⚠ Connection Error</span>';
+            ['stat-schools', 'stat-users', 'stat-anecdotes', 'stat-revenue'].forEach(id => {
+                const card = document.getElementById(id);
+                if (card) { card.textContent = '—'; card.title = 'Could not fetch data from server'; }
+            });
+        }
+
+        function clearConnectionError() {
+            const el = document.getElementById('connection-status');
+            if (el) el.innerHTML = '';
+        }
+
+        async function loadData() {
+            try {
+                // Fetch schools first — this is the source of truth for count
+                const { data: schools } = await ApiService.getSchools();
+                globalSchools = schools || [];
+
+                // Fetch supplementary analytics in parallel (users, anecdotes)
+                const { stats, recentLogs } = await ApiService.getDashboardAnalytics();
+                globalAudit = recentLogs || [];
+
+                clearConnectionError();
+
+                // Stat cards: school count comes from the live array (always consistent)
+                const schoolCount = globalSchools.length;
+                const userCount = stats?.users || 0;
+                const anecdoteCount = stats?.anecdotes || 0;
+
+                const statSchools = document.getElementById('stat-schools');
+                const statUsers = document.getElementById('stat-users');
+                const statAnecdotes = document.getElementById('stat-anecdotes');
+                const statRevenue = document.getElementById('stat-revenue');
+
+                if (statSchools) statSchools.textContent = schoolCount > 0 ? schoolCount.toLocaleString() : '0';
+                if (statUsers) statUsers.textContent = userCount.toLocaleString();
+                if (statAnecdotes) statAnecdotes.textContent = anecdoteCount.toLocaleString();
+
+                const activeMRR = globalSchools.filter(s => s.status === 'Active').reduce((sum, s) => sum + (PLAN_PRICES[s.plan] || 0), 0);
+                if (statRevenue) statRevenue.textContent = '$' + activeMRR.toLocaleString();
+
+            } catch (err) {
+                console.error("[EduObserv] Failed to load data from Supabase:", err);
+                showConnectionError();
+                showToast('⚠ Connection error — showing last known data');
+            }
+        }
+
+        // Auto-refresh every 30 seconds to keep counts in sync
+        function startAutoRefresh() {
+            if (_loadDataTimer) clearInterval(_loadDataTimer);
+            _loadDataTimer = setInterval(async () => {
+                await loadData();
+                renderDashboard();
+                if (currentPage === 'schools') renderSchoolsTable();
+            }, 30000);
+        }
+
+        // ===================== NAVIGATION =====================
+        let currentPage = 'dashboard';
+        function navigate(page) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(l => l.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            const link = document.querySelector('.sidebar-item[data-page="' + page + '"]');
+            if (link) link.classList.add('active');
+            
+            const headerTitle = document.getElementById('headerPageTitle');
+            if (headerTitle) headerTitle.textContent = 'Super Admin ' + (PAGE_TITLES[page] || page);
+            
+            currentPage = page;
+            // Page-specific renders
+            if (page === 'schools') renderSchoolsTable();
+            if (page === 'subscriptions') renderSubscriptions();
+            if (page === 'analytics') renderAnalytics();
+            if (page === 'roles') renderRoles();
+            window.scrollTo(0, 0);
+        }
+
+        // Wire sidebar nav links
+        document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+            link.addEventListener('click', () => navigate(link.dataset.page));
+        });
+
+        // ===================== MODAL =====================
+        function openModal() {
+            document.getElementById('addSchoolModal').classList.add('open');
+            document.getElementById('addSchoolForm').reset();
+            document.getElementById('formError').classList.add('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('addSchoolModal').classList.remove('open');
+        }
+
+        document.getElementById('addSchoolModal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('addSchoolForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            // School fields
+            const name = document.getElementById('f-name').value.trim();
+            const email = document.getElementById('f-email').value.trim();
+            const plan = document.getElementById('f-plan').value;
+            const status = document.getElementById('f-status').value;
+            // Principal fields
+            const adminName = document.getElementById('f-adminName').value.trim();
+            const adminEmail = document.getElementById('f-adminEmail').value.trim();
+
+            if (!name || !email || !adminName || !adminEmail) {
+                document.getElementById('formError').classList.remove('hidden');
+                return;
+            }
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="msym animate-spin mr-2">autorenew</span> Saving...';
+
+            try {
+                const schoolPayload = { name, email, plan, status, monthly_fee: PLAN_PRICES[plan] || 0 };
+                const principalPayload = {
+                    first_name: adminName.split(' ')[0],
+                    last_name: adminName.split(' ').slice(1).join(' '),
+                    email: adminEmail
+                };
+
+                const { data: newSchool } = await ApiService.createSchoolWithPrincipal(schoolPayload, principalPayload);
+                closeModal();
+                showToast('School "' + name + '" & Principal added successfully!');
+
+                // Optimistic UI: add new school to local array immediately
+                if (newSchool) {
+                    globalSchools.unshift(newSchool);
+                    // Update stat card immediately
+                    const statEl = document.getElementById('stat-schools');
+                    if (statEl) statEl.textContent = globalSchools.length.toLocaleString();
+                    const activeMRR = globalSchools.filter(s => s.status === 'Active').reduce((sum, s) => sum + (Number(s.monthly_fee) || PLAN_PRICES[s.plan] || 0), 0);
+                    const revEl = document.getElementById('stat-revenue');
+                    if (revEl) revEl.textContent = '$' + activeMRR.toLocaleString();
+                }
+
+                renderDashboard();
+                if (currentPage === 'schools') renderSchoolsTable();
+                if (currentPage === 'subscriptions') renderSubscriptions();
+
+                // Background sync to ensure DB count matches UI
+                loadData().then(() => { renderDashboard(); });
+            } catch (err) {
+                document.getElementById('formError').textContent = "Database error: " + err.message;
+                document.getElementById('formError').classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span class="msym">save</span> Save School';
+            }
+        });
+
+        // ===================== TOAST =====================
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-full shadow-lg z-[9999] flex items-center gap-2 transition-opacity duration-300';
+            t.innerHTML = '<span class="msym text-green-400 text-base">check_circle</span>' + msg;
+            document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2800);
+        }
+
+        // ===================== RENDER HELPERS =====================
+        function planBadge(plan) {
+            const cls = { Enterprise: 'badge-enterprise', 'Pro Plan': 'badge-pro', Starter: 'badge-starter' };
+            return `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full uppercase ${cls[plan] || 'badge-starter'}">${plan}</span>`;
+        }
+
+        function statusBadge(status) {
+            const cls = { Active: 'badge-active', Trial: 'badge-trial', Inactive: 'badge-inactive' };
+            return `<span class="px-2 py-0.5 text-[10px] font-bold rounded uppercase ${cls[status] || 'badge-inactive'}">${status}</span>`;
+        }
+
+        function initials(name) {
+            return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+        }
+
+        function formatDate(d) {
+            const dt = new Date(d);
+            return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // ===================== DASHBOARD =====================
+        function renderDashboard() {
+            const schools = globalSchools;
+
+            // School cards (last 3 recent)
+            const grid = document.getElementById('dashboardSchoolGrid');
+            const recent = [...schools].reverse().slice(0, 3);
+            grid.innerHTML = recent.length ? recent.map(s => schoolCard(s)).join('') : '<p class="text-slate-400 col-span-3 text-center py-8">No schools yet. Click "Add New School" to begin.</p>';
+
+            // Audit log preview (Up to 5 recent queries from Supabase)
+            const auditEl = document.getElementById('dashboardAudit');
+            auditEl.innerHTML = globalAudit.slice(0, 3).map(auditRow).join('');
+        }
+
+        function schoolCard(s) {
+            const colors = ['bg-primary/80', 'bg-slate-600', 'bg-emerald-600', 'bg-amber-500', 'bg-rose-600', 'bg-sky-600'];
+            const color = colors[Math.abs(s.id.charCodeAt(1) % colors.length)];
+            return `
+  <div class="school-card-new bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+    <div class="h-28 ${color} relative flex items-center justify-center">
+      <span class="msym text-white/30 text-7xl">school</span>
+      <div class="absolute top-3 right-3">${planBadge(s.plan)}</div>
+    </div>
+    <div class="p-5">
+      <h4 class="font-bold text-base mb-1">${s.name}</h4>
+      <div class="mb-3">
+        ${ApiService.renderUserIdentityBlock(s.admin_name || 'Admin', initials(s.admin_name || 'A D'), s.admin_id, 'staff')}
+      </div>
+      <div class="grid grid-cols-2 gap-3 py-3 border-y border-slate-100 dark:border-slate-800 mb-3 text-xs">
+        <div><p class="text-[10px] text-slate-400 uppercase font-bold">Email</p><p class="font-semibold truncate" title="${s.email}">${s.email}</p></div>
+        <div><p class="text-[10px] text-slate-400 uppercase font-bold">Status</p>${statusBadge(s.status)}</div>
+      </div>
+      <div class="flex items-center justify-end">
+        <a href="school-details.html?schoolId=${encodeURIComponent(s.id)}" class="text-primary font-bold text-xs flex items-center gap-1 hover:underline">
+          Manage <span class="msym text-sm">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </div>`;
+        }
+
+        // ===================== SCHOOLS TABLE =====================
+        function renderSchoolsTable() {
+            const query = (document.getElementById('schoolSearch')?.value || '').toLowerCase();
+            const filterStatus = document.getElementById('schoolFilter')?.value || '';
+            let schools = globalSchools;
+
+            if (query) schools = schools.filter(s => s.name.toLowerCase().includes(query) || (s.admin_name || '').toLowerCase().includes(query) || s.email.toLowerCase().includes(query));
+            if (filterStatus) schools = schools.filter(s => s.status === filterStatus);
+
+            const tbody = document.getElementById('schoolsTableBody');
+            const empty = document.getElementById('schoolsEmpty');
+            if (!schools.length) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            tbody.innerHTML = schools.map(s => `
+    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+      <td class="px-4 py-3">
+        <p class="font-semibold text-sm">${s.name}</p>
+        <p class="text-[10px] text-slate-400">${s.email}</p>
+      </td>
+      <td class="px-4 py-3 hidden md:table-cell">
+        ${ApiService.renderUserIdentityBlock(s.admin_name || 'Admin', (s.admin_name || 'A').substring(0, 2).toUpperCase(), s.admin_id, 'staff')}
+      </td>
+      <td class="px-4 py-3 hidden sm:table-cell">${planBadge(s.plan)}</td>
+      <td class="px-4 py-3">${statusBadge(s.status)}</td>
+      <td class="px-4 py-3 hidden lg:table-cell text-xs text-slate-500">${formatDate(s.created_at)}</td>
+      <td class="px-4 py-3 text-right">
+        <div class="flex items-center justify-end gap-2">
+          <a href="school-details.html?schoolId=${encodeURIComponent(s.id)}" class="text-primary hover:text-blue-600 transition-colors" title="Manage"><span class="msym text-base">manage_accounts</span></a>
+          <button onclick="toggleSchoolStatus('${s.id}', '${s.status}')" class="${s.status === 'Active' ? 'text-amber-500 hover:text-amber-600' : 'text-green-500 hover:text-green-600'} transition-colors" title="${s.status === 'Active' ? 'Deactivate' : 'Activate'}"><span class="msym text-base">${s.status === 'Active' ? 'block' : 'check_circle'}</span></button>
+          <button onclick="deleteSchool('${s.id}')" class="text-red-400 hover:text-red-600 transition-colors" title="Delete"><span class="msym text-base">delete</span></button>
+        </div>
+      </td>
+    </tr>`).join('');
+        }
+
+        async function deleteSchool(id) {
+            const schoolName = globalSchools.find(s => s.id === id)?.name || 'this school';
+            if (!confirm(`Remove "${schoolName}"? This connects to the live database and will also remove all associated staff, students, and anecdotes.`)) return;
+            
+            // --- OPTIMISTIC UI UPDATE ---
+            const originalSchools = [...globalSchools];
+            globalSchools = globalSchools.filter(s => s.id !== id);
+            
+            // Instantly update UI
+            renderDashboard();
+            renderSchoolsTable();
+            renderSubscriptions();
+            
+            // Instantly update stats
+            const statEl = document.getElementById('stat-schools');
+            if (statEl) statEl.textContent = globalSchools.length.toLocaleString();
+            
+            const activeMRR = globalSchools.filter(s => s.status === 'Active').reduce((sum, s) => sum + (Number(s.monthly_fee) || PLAN_PRICES[s.plan] || 0), 0);
+            const revEl = document.getElementById('stat-revenue');
+            if (revEl) revEl.textContent = '$' + activeMRR.toLocaleString();
+
+            try {
+                await ApiService.deleteSchool(id);
+                showToast('School successfully removed.');
+            } catch (err) {
+                // --- ROLLBACK ON FAILURE ---
+                console.error("Deletion failed, rolling back UI:", err);
+                globalSchools = originalSchools;
+                renderDashboard();
+                renderSchoolsTable();
+                
+                const statElRollback = document.getElementById('stat-schools');
+                if (statElRollback) statElRollback.textContent = globalSchools.length.toLocaleString();
+                
+                alert("Could not remove school: " + err.message);
+            }
+        }
+
+        async function toggleSchoolStatus(id, currentStatus) {
+            const newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+            const schoolName = globalSchools.find(s => s.id === id)?.name || 'this school';
+            
+            if (!confirm(`Are you sure you want to change the status of "${schoolName}" to ${newStatus}?`)) return;
+
+            // Optimistic UI update
+            const schoolIndex = globalSchools.findIndex(s => s.id === id);
+            if (schoolIndex > -1) {
+                globalSchools[schoolIndex].status = newStatus;
+                renderAllViews();
+            }
+
+            try {
+                await ApiService.updateSchool(id, { status: newStatus });
+                showToast(`School status updated to ${newStatus}.`);
+            } catch (err) {
+                console.error("Failed to update status", err);
+                alert("Could not update school status: " + err.message);
+                
+                // Rollback
+                if (schoolIndex > -1) {
+                    globalSchools[schoolIndex].status = currentStatus;
+                    renderAllViews();
+                }
+            }
+        }
+
+        // ===================== REAL-TIME SYNC =====================
+        async function setupRealtime() {
+            ApiService.subscribeToSchools((event) => {
+                if (event.type === 'delete') {
+                    // Check if it's still in our list (someone else deleted it)
+                    if (globalSchools.some(s => s.id === event.id)) {
+                        console.log('[Sync] Removing school deleted by another admin:', event.id);
+                        globalSchools = globalSchools.filter(s => s.id !== event.id);
+                        renderAllViews();
+                        showToast('A school was removed by another administrator.');
+                    }
+                } else if (event.type === 'insert') {
+                    // New school added
+                    if (!globalSchools.some(s => s.id === event.school.id)) {
+                        globalSchools.unshift(event.school);
+                        renderAllViews();
+                    }
+                } else if (event.type === 'update') {
+                    // School status or detail updated
+                    const idx = globalSchools.findIndex(s => s.id === event.school.id);
+                    if (idx !== -1) {
+                        globalSchools[idx] = { ...globalSchools[idx], ...event.school };
+                        renderAllViews();
+                    }
+                }
+            });
+        }
+
+        // Helper to refresh all dashboard components
+        function renderAllViews() {
+            renderDashboard();
+            renderSchoolsTable();
+            renderSubscriptions();
+            renderAnalytics(); // Update stats
+            const statEl = document.getElementById('stat-schools');
+            if (statEl) statEl.textContent = globalSchools.length.toLocaleString();
+        }
+
+        // ===================== SUBSCRIPTIONS =====================
+        function renderSubscriptions() {
+            const schools = globalSchools;
+            const plans = ['Starter', 'Pro Plan', 'Enterprise'];
+            const planColors = { Starter: 'slate', 'Pro Plan': 'indigo', Enterprise: 'violet' };
+            const planEl = document.getElementById('planCards');
+            planEl.innerHTML = plans.map(plan => {
+                const count = schools.filter(s => s.plan === plan && s.status === 'Active').length;
+                const mrr = count * PLAN_PRICES[plan];
+                const color = planColors[plan];
+                return `
+    <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-bold">${plan}</span>
+        <span class="text-lg font-bold text-primary">$${PLAN_PRICES[plan]}/mo</span>
+      </div>
+      <p class="text-3xl font-bold mb-1">${count}</p>
+      <p class="text-xs text-slate-500">active schools · $${mrr.toLocaleString()} MRR</p>
+    </div>`;
+            }).join('');
+
+            const tbody = document.getElementById('subscriptionsBody');
+            tbody.innerHTML = schools.length ? schools.map(s => `
+    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+      <td class="px-4 py-3 text-sm font-semibold">${s.name}</td>
+      <td class="px-4 py-3">${planBadge(s.plan)}</td>
+      <td class="px-4 py-3">${statusBadge(s.status)}</td>
+      <td class="px-4 py-3 text-right text-sm font-bold">$${s.status === 'Active' ? PLAN_PRICES[s.plan].toLocaleString() : '0'}</td>
+    </tr>`).join('') : '<tr><td colspan="4" class="text-center py-8 text-slate-400">No schools registered.</td></tr>';
+        }
+
+        // ===================== ANALYTICS =====================
+        function renderAnalytics() {
+            const schools = globalSchools;
+            const active = schools.filter(s => s.status === 'Active');
+            const trial = schools.filter(s => s.status === 'Trial');
+            const mrr = active.reduce((t, s) => t + (PLAN_PRICES[s.plan] || 0), 0);
+            const avg = active.length ? Math.round(mrr / active.length) : 0;
+            document.getElementById('an-active').textContent = active.length;
+            document.getElementById('an-trial').textContent = trial.length;
+            document.getElementById('an-mrr').textContent = '$' + mrr.toLocaleString();
+            document.getElementById('an-avg').textContent = '$' + avg.toLocaleString();
+        }
+
+        // ===================== ROLES =====================
+        function renderRoles() {
+            const schools = globalSchools;
+            const el = document.getElementById('roleSchoolAdminCount');
+            if (el) el.textContent = schools.length + ' users';
+        }
+
+        // ===================== AUDIT LOG =====================
+        function auditRow(e) {
+            // Translate valid InsForge logs into our row format
+            const actionText = e.action || e.description || 'System event';
+            const timeText = formatDate(e.created_at);
+
+            return `
+  <div class="flex items-center justify-between py-2 border-b border-slate-50 dark:border-slate-800 last:border-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center flex-shrink-0">
+        <span class="msym text-sm text-slate-500">receipt_long</span>
+      </div>
+      <div>
+        <p class="text-sm font-medium">${actionText}</p>
+        <p class="text-[10px] text-slate-400">${timeText}</p>
+      </div>
+    </div>
+  </div>`;
+        }
+
+        function renderAuditPage() {
+            const el = document.getElementById('fullAuditLog');
+            el.innerHTML = globalAudit.length ? globalAudit.map(auditRow).join('') : '<p class="text-slate-500">No system audit logs recorded.</p>';
+        }
+
+        // Re-render audit whenever audit page is opened
+        document.querySelector('[data-page="audit"]').addEventListener('click', () => {
+            renderAuditPage();
+        });
+
+        // ===================== INIT =====================
+        (async function startup() {
+            const user = await ApiService.requireRole(['super_admin']);
+            if (!user) return;
+            
+            // Populate sidebar profile
+            const profileContainer = document.getElementById('sidebar-profile-block');
+            if (profileContainer) {
+                const initials = user.first_name[0] + (user.last_name ? user.last_name[0] : '');
+                profileContainer.innerHTML = ApiService.renderUserIdentityBlock(`${user.first_name} ${user.last_name || ''}`, initials, user.id, 'staff');
+            }
+            
+            showStatSkeletons(); // Show loading state before data arrives
+            await loadData();
+            navigate('dashboard');
+            renderDashboard();
+            renderAuditPage();
+            startAutoRefresh(); // Keep counts live
+
+            // Activates real-time syncing for deletions/inserts
+            setupRealtime(); 
+        })();
+    </script>
+</body>
+
+</html>

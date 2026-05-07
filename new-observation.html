@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: { "display": ["Inter"] },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <title>New Observation — EduObserve</title>
+    <style>
+        body { min-height: max(884px, 100dvh); }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400;
+            line-height: 1; vertical-align: middle;
+            display: inline-flex; align-items: center;
+        }
+        .tone-btn.active { background-color: #2617cf; color: white; }
+        .tone-btn { transition: all 0.15s ease; }
+
+        /* Step indicator */
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+        }
+        
+        .eval-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            border: 2px solid transparent;
+        }
+        .eval-option.active.support { background: #fee2e2; color: #ef4444; border-color: #fca5a5; }
+        .eval-option.active.progress { background: #e0f2fe; color: #0ea5e9; border-color: #7dd3fc; }
+        .eval-option.active.strength { background: #d1fae5; color: #10b981; border-color: #6ee7b7; box-shadow: 0 4px 12px rgba(16,185,129,0.2); }
+        
+        .ai-option-card.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.1);
+        }
+
+        .tone-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+        }
+        
+        .step-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            transition: all 0.3s;
+        }
+        .step-badge.idle { background: #f1f5f9; color: #94a3b8; }
+        .step-badge.done { background: #10b981; color: white; }
+
+        .chip-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .chip-btn.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .ai-option-card { animation: fadeIn 0.3s ease-out forwards; }
+        .step-badge.active { background: #2617cf; color: white; }
+        .step-badge.done { background: #10b981; color: white; }
+        .step-badge.idle { background: #e2e8f0; color: #94a3b8; }
+
+        /* Behavior chips */
+        .chip {
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            border-radius: 9999px;
+            padding: 0.35rem 0.85rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            transition: all 0.15s;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .chip.selected {
+            border-color: #2617cf;
+            background-color: #2617cf;
+            color: white;
+        }
+        .chip:hover:not(.selected) { border-color: #2617cf; color: #2617cf; background: #f0eeff; }
+
+        /* Evaluation toggle */
+        .eval-option {
+            flex: 1; text-align: center; cursor: pointer;
+            padding: 0.6rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.03em;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .eval-option.support.selected  { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+        .eval-option.progress.selected { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+        .eval-option.strength.selected { background: #d1fae5; border-color: #10b981; color: #065f46; }
+        .eval-option:not(.selected) { background: #f1f5f9; color: #64748b; }
+        .eval-option:hover:not(.selected) { background: #e9f0fb; }
+
+        /* AI pulse loading */
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.45; } }
+        .ai-loading { animation: pulse 1.6s infinite; }
+
+        /* Talent toast */
+        #talent-toast {
+            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+            z-index: 9999; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+        #talent-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        #talent-toast.hide { opacity: 0; transform: translateX(-50%) translateY(20px); }
+
+        /* Word count coloring */
+        .wc-ok { color: #10b981; }
+        .wc-warn { color: #f59e0b; }
+        .wc-over { color: #ef4444; }
+
+        /* Scrollbar minimal */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+
+<body class="bg-slate-50 font-display text-slate-900 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-white/5 sticky top-0 h-screen transition-all z-50">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="text-white flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-none">EduObserve</h1>
+                        <span class="text-[10px] text-indigo-200/50 font-bold uppercase tracking-widest mt-1">Observation Tool</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 mt-4">
+                    <a href="teacher-dashboard.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">dashboard</span> Dashboard
+                    </a>
+                    <a href="students.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">group</span> Students
+                    </a>
+                    <a href="new-observation.html" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">add_circle</span> New Entry
+                    </a>
+                    <a href="phrase-library.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">auto_stories</span> Library
+                    </a>
+                    <a href="export-center.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">bar_chart</span> Reports
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/5">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-200 flex items-center justify-center font-bold text-xs" id="sidebar-initials">T</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white truncate" id="sidebar-user-name">Teacher Name</p>
+                        <p class="text-[9px] text-indigo-300/60 font-medium uppercase tracking-tighter">Academic Faculty</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200 h-16 flex items-center px-6 justify-between">
+                <div class="lg:hidden flex items-center gap-4">
+                    <button class="p-2 -ml-2 text-slate-600">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <h2 class="font-bold text-sm">EduObserve</h2>
+                </div>
+
+                <div class="hidden lg:block">
+                    <nav class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                        <a href="teacher-dashboard.html" class="hover:text-primary transition-colors">Faculty Dashboard</a>
+                        <span class="material-symbols-outlined text-xs">chevron_right</span>
+                        <span class="text-slate-700">New Observation</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">search</span>
+                    </button>
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors relative">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">notifications</span>
+                        <span class="absolute top-2 right-2 size-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 mx-1"></div>
+                    <div class="flex items-center gap-3 ml-2" id="header-profile-block">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs font-bold text-slate-900" id="headerUserName">Loading...</p>
+                            <p class="text-[10px] text-primary font-semibold uppercase tracking-tighter">Faculty Access</p>
+                        </div>
+                        <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold" id="headerAvatar">
+                            ?
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-4 lg:p-8">
+                <div class="mb-8 bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="size-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600">
+                            <span class="material-symbols-outlined text-sm">fact_check</span>
+                        </div>
+                        <div>
+                            <span class="text-sm font-bold text-indigo-800">New Entry Mode</span>
+                            <p class="text-[10px] text-indigo-600 font-medium">Record and analyze student behavioral milestones</p>
+                        </div>
+                    </div>
+                    <div class="text-[10px] text-indigo-600 font-bold uppercase tracking-widest hidden sm:block">CCE Assessment</div>
+                </div>
+
+        <!-- ── Left: Form ── -->
+        <div class="lg:col-span-3 space-y-5 pb-24">
+
+            <!-- STEP 1: Student Selection -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="step-badge active text-[11px]">1</span>
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Student</h2>
+                </div>
+                <p id="class-context-label" class="text-[11px] text-primary/70 font-medium mb-2 italic"></p>
+                <div class="relative">
+                    <select id="student-select" onchange="updateSelectedStudent()"
+                        class="w-full h-12 bg-slate-50 dark:bg-slate-800 border border-primary/10 rounded-lg px-4 appearance-none focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm font-semibold">
+                        <option value="">Loading students…</option>
+                    </select>
+                    <span class="material-symbols-outlined absolute right-4 top-3 text-slate-400 pointer-events-none">unfold_more</span>
+                </div>
+            </div>
+
+            <!-- STEP 2: Area & Domain -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="step-badge idle" id="si-form-2">2</span>
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Observation Mapping</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Area / Subject Group</label>
+                        <div class="relative">
+                            <select id="area-select" onchange="onAreaChange()"
+                                class="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-primary/10 rounded-lg px-4 appearance-none focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                                <option value="Scholastic">Scholastic (Part 1A)</option>
+                                <option value="Co-Scholastic">Co-Scholastic (Part 1B)</option>
+                                <option value="Life Skills">Life Skills (Part 2A)</option>
+                                <option value="Attitudes & Values">Attitudes &amp; Values (Part 2B)</option>
+                                <option value="Personal Social Qualities / Discipline">Personal Social Qualities / Discipline</option>
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 pointer-events-none">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Subject / Domain</label>
+                        <div class="relative">
+                            <select id="category-select" onchange="onCategoryChange()"
+                                class="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-primary/10 rounded-lg px-4 appearance-none focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 pointer-events-none">expand_more</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Context & Behavior Chips -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="step-badge idle" id="si-form-3">3</span>
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Context &amp; Behavior</h2>
+                </div>
+
+                <!-- Context dropdown -->
+                <div class="space-y-1.5 mb-4">
+                    <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Context / Occasion &amp; Place</label>
+                    <div class="relative">
+                        <select id="context-select" onchange="onContextChange()"
+                            class="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-primary/10 rounded-lg px-4 appearance-none focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                            <option value="">— Select where this was observed —</option>
+                        </select>
+                        <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 pointer-events-none">expand_more</span>
+                    </div>
+                </div>
+
+                <!-- Behavior Chips -->
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                        Observed Behavior <span class="text-rose-500">*</span>
+                        <span class="text-[10px] font-normal text-slate-400 normal-case">(tap to select)</span>
+                    </label>
+                    <div id="chip-container" class="flex flex-wrap gap-2 min-h-[44px] items-center">
+                        <span class="text-slate-400 text-xs italic">Select an Area and Domain above…</span>
+                    </div>
+                </div>
+
+                <!-- Optional freetext note with voice icon -->
+                <div class="mt-4 space-y-1.5">
+                    <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <span>Optional Note</span>
+                        <button id="mic-btn" onclick="toggleVoiceInput()" class="flex items-center gap-1 text-primary/70 hover:text-primary hover:bg-primary/10 px-2 py-0.5 rounded-full transition-colors text-[10px] font-bold">
+                            <span class="material-symbols-outlined text-sm">mic</span> Voice
+                        </button>
+                    </label>
+                    <textarea id="optional-note" rows="2" placeholder="Add any specific detail you observed (optional)…"
+                        class="w-full bg-slate-50 dark:bg-slate-800 border border-primary/10 rounded-lg px-3 py-2 text-sm resize-none focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"></textarea>
+                </div>
+            </div>
+
+            <!-- STEP 4: Evaluation Toggle -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="step-badge idle" id="si-form-4">4</span>
+                    <h2 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Evaluation Level</h2>
+                    <span class="text-rose-500 text-sm">*</span>
+                </div>
+                <div class="flex gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl" id="eval-toggle">
+                    <div class="eval-option support" id="eval-support" onclick="setEvaluation('Needs Support')">
+                        <span class="material-symbols-outlined text-base mb-0.5">sentiment_dissatisfied</span>
+                        <br/>Needs Support
+                    </div>
+                    <div class="eval-option progress" id="eval-progress" onclick="setEvaluation('Progressing')">
+                        <span class="material-symbols-outlined text-base mb-0.5">trending_up</span>
+                        <br/>Progressing
+                    </div>
+                    <div class="eval-option strength" id="eval-strength" onclick="setEvaluation('Strength')">
+                        <span class="material-symbols-outlined text-base mb-0.5" style="font-variation-settings:'FILL' 1,'wght' 700">star</span>
+                        <br/>Strength
+                    </div>
+                </div>
+                <p id="eval-hint" class="text-[11px] text-slate-400 italic mt-2 pl-1">Tap to set the evaluation level for this observation.</p>
+            </div>
+
+            <!-- Teacher Suggestions -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 block">Teacher's Suggestions/Comments</label>
+                
+                <div id="suggestion-chips-container" class="flex flex-wrap gap-2 mb-4">
+                    <!-- Dynamic chips go here -->
+                </div>
+
+                <div class="relative">
+                    <select id="suggestion-select" onchange="onSuggestionDropdownChange()"
+                        class="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-primary/10 rounded-lg px-4 appearance-none focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                        <option value="">— Or type/select a general suggestion —</option>
+                        <option value="Encourage participation in group discussions.">Encourage participation in group discussions.</option>
+                        <option value="Provide additional enrichment and mentoring material.">Provide additional enrichment and mentoring material.</option>
+                        <option value="Recommend remedial steps for specific learning difficulties.">Recommend remedial steps for specific learning difficulties.</option>
+                        <option value="Suggest leadership roles in upcoming school programs.">Suggest leadership roles in upcoming school programs.</option>
+                        <option value="Monitor and support emotional coping strategies.">Monitor and support emotional coping strategies.</option>
+                        <option value="Facilitate peer collaboration opportunities.">Facilitate peer collaboration opportunities.</option>
+                        <option value="Encourage creative expression in multi-disciplinary projects.">Encourage creative expression in multi-disciplinary projects.</option>
+                    </select>
+                    <span class="material-symbols-outlined absolute right-3 top-2.5 text-slate-400 pointer-events-none">expand_more</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-3 pb-4">
+                <button onclick="saveObservation()" id="save-btn"
+                    class="flex-1 h-14 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                    <span class="material-symbols-outlined">save</span>
+                    Save Observation
+                </button>
+                <button onclick="saveDraft()"
+                    class="px-5 h-14 bg-white dark:bg-slate-900 border border-primary/10 text-slate-500 font-semibold rounded-xl hover:bg-slate-50 transition-all text-sm">
+                    Draft
+                </button>
+            </div>
+
+            <!-- Save Toast -->
+            <div id="save-toast" class="hidden items-center gap-3 p-4 rounded-xl text-sm font-semibold">
+                <span class="material-symbols-outlined" id="toast-icon">check_circle</span>
+                <p id="toast-msg"></p>
+            </div>
+
+            <!-- Talent Profile Toast -->
+            <div id="talent-toast" class="hide flex items-center gap-4 bg-emerald-600 shadow-2xl shadow-emerald-200 text-white px-6 py-4 rounded-2xl border border-emerald-400/30">
+                <div class="size-10 bg-white/20 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white" style="font-variation-settings:'FILL' 1">stars</span>
+                </div>
+                <div>
+                    <p class="font-bold text-sm">Strength Identified!</p>
+                    <p class="text-[10px] text-emerald-100 font-medium">Student's Talent Profile has been updated.</p>
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- ── Right: AI Preview Sidebar ── -->
+        <div class="lg:col-span-2">
+            <div class="sticky top-24 space-y-5">
+                <!-- AI Observation Options -->
+                <div id="observation-options-card" class="bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 rounded-xl p-5 relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <h3 class="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1,'wght' 700">auto_awesome</span>
+                            Observation Options
+                        </h3>
+                        <button onclick="triggerAIGeneration()" 
+                           class="flex items-center justify-center gap-1 text-primary text-[10px] font-bold uppercase hover:bg-primary/10 px-3 py-2 rounded-lg border border-primary/10 sm:border-none transition-all w-full sm:w-auto">
+                            <span class="material-symbols-outlined text-sm">refresh</span>
+                            Regenerate
+                        </button>
+                    </div>
+
+                    <!-- Tone / Sentiment Selector -->
+                    <div id="tone-selector" class="flex flex-wrap gap-2 mb-4 mt-2">
+                        <button id="tone-positive" class="tone-btn active px-3 py-1.5 rounded bg-white border border-primary/20 text-xs font-bold text-primary shadow-sm transition-all" data-tone="Positive" onclick="setTone(this)">Positive</button>
+                        <button id="tone-neutral" class="tone-btn px-3 py-1.5 rounded text-slate-500 hover:bg-slate-100 text-xs font-semibold transition-all" data-tone="Neutral" onclick="setTone(this)">Neutral</button>
+                        <button class="tone-btn px-3 py-1.5 rounded text-slate-500 hover:bg-slate-100 text-xs font-semibold transition-all" data-tone="Warning" onclick="setTone(this)">Warning</button>
+                        <button class="tone-btn px-3 py-1.5 rounded text-slate-500 hover:bg-slate-100 text-xs font-semibold transition-all" data-tone="Concern" onclick="setTone(this)">Concern</button>
+                        <button class="tone-btn px-3 py-1.5 rounded text-slate-500 hover:bg-slate-100 text-xs font-semibold transition-all bg-rose-50/50 hover:bg-rose-100 text-rose-600" data-tone="Critical Alert" onclick="setTone(this)">Critical Alert</button>
+                    </div>
+
+                    <!-- AI Content Area -->
+                    <div id="ai-content-area" class="space-y-4">
+                        <!-- Initial Blank State -->
+                        <div id="ai-blank-state" class="text-center py-12 px-4 italic text-slate-400 text-sm">
+                            <span class="material-symbols-outlined text-3xl mb-2 opacity-50">description</span>
+                            <p>Select a student and a "Teacher's Suggestion"<br/> to generate AI options.</p>
+                        </div>
+
+                        <!-- Skeleton Loader (Hidden by default) -->
+                        <div id="ai-loader" class="hidden space-y-3">
+                            <div class="text-center py-6">
+                                <div class="inline-block w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin mb-3"></div>
+                                <p class="text-xs font-bold text-slate-500 uppercase tracking-widest animate-pulse">Drafting observations...</p>
+                            </div>
+                            <div class="h-24 bg-slate-200/50 dark:bg-slate-800/50 rounded-xl animate-pulse"></div>
+                            <div class="h-24 bg-slate-100/50 dark:bg-slate-800/50 rounded-xl animate-pulse"></div>
+                        </div>
+
+                        <!-- Options Grid (Hidden by default) -->
+                        <div id="ai-options-grid" class="hidden space-y-4">
+                            <!-- Option 1: Concise -->
+                            <div class="ai-option-card p-4 rounded-xl bg-white dark:bg-slate-900 border-2 border-transparent cursor-pointer transition-all hover:border-primary/30" onclick="selectOption(1, this)">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="px-2 py-0.5 bg-blue-100 text-blue-600 text-[9px] font-bold rounded uppercase">Option 1: Concise</span>
+                                    <div class="select-indicator w-5 h-5 rounded-full border-2 border-slate-200 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-sm hidden text-white">check</span>
+                                    </div>
+                                </div>
+                                <p id="opt-1-text" class="text-sm leading-relaxed text-slate-600 dark:text-slate-400"></p>
+                            </div>
+
+                            <!-- Option 2: Variable Label -->
+                            <div class="ai-option-card p-4 rounded-xl bg-white dark:bg-slate-900 border-2 border-transparent cursor-pointer transition-all hover:border-primary/30" onclick="selectOption(2, this)">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span id="opt-2-label" class="px-2 py-0.5 bg-emerald-100 text-emerald-600 text-[9px] font-bold rounded uppercase">Option 2: Encouraging</span>
+                                    <div class="select-indicator w-5 h-5 rounded-full border-2 border-slate-200 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-sm hidden text-white">check</span>
+                                    </div>
+                                </div>
+                                <p id="opt-2-text" class="text-sm leading-relaxed text-slate-600 dark:text-slate-400"></p>
+                            </div>
+
+                            <!-- Option 3: Detailed -->
+                            <div class="ai-option-card p-4 rounded-xl bg-white dark:bg-slate-900 border-2 border-transparent cursor-pointer transition-all hover:border-primary/30" onclick="selectOption(3, this)">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="px-2 py-0.5 bg-purple-100 text-purple-600 text-[9px] font-bold rounded uppercase">Option 3: Holistic</span>
+                                    <div class="select-indicator w-5 h-5 rounded-full border-2 border-slate-200 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-sm hidden text-white">check</span>
+                                    </div>
+                                </div>
+                                <p id="opt-3-text" class="text-sm leading-relaxed text-slate-600 dark:text-slate-400"></p>
+                            </div>
+                        </div>
+
+                        <!-- Final Preview area (Hidden by default) -->
+                        <div id="ai-final-preview" class="hidden mt-6 pt-5 border-t border-primary/10">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Final Narrative</label>
+                                <div class="flex items-center gap-2">
+                                    <span id="word-count" class="text-[10px] font-bold text-slate-400">0 words</span>
+                                    <button onclick="copyToClipboard()" id="copy-btn" class="flex items-center gap-1 text-slate-500 hover:text-primary transition-colors bg-white px-2 py-1 rounded border border-slate-200 shadow-sm text-[10px] font-bold uppercase active:scale-95">
+                                        <span class="material-symbols-outlined text-[14px]" id="copy-icon">content_copy</span> <span id="copy-text">Copy</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="relative group">
+                                <textarea id="preview-text" rows="4" class="w-full bg-white dark:bg-slate-900 border border-primary/20 rounded-xl p-3 pr-10 text-sm leading-relaxed text-slate-700 dark:text-slate-300 resize-y focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all shadow-inner"></textarea>
+                                <button onclick="document.getElementById('preview-text').focus()" class="absolute right-2 top-2 p-1.5 text-slate-300 hover:text-primary transition-colors bg-white rounded-lg opacity-0 group-hover:opacity-100" title="Edit text">
+                                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+      </div>
+                </div>
+
+                <!-- Observation Tip -->
+                <div class="bg-white dark:bg-slate-900 border border-amber-100 dark:border-amber-900/30 rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-2 font-bold text-sm">
+                        <span class="material-symbols-outlined text-amber-500" style="font-variation-settings:'FILL' 1,'wght' 700">lightbulb</span>
+                        Observation Tip
+                    </div>
+                    <p id="obs-tip" class="text-xs text-slate-500 dark:text-slate-400 leading-normal">
+                        Focus on the <em>'how'</em> — describe the process, not just the outcome. Specific observations create vivid, meaningful reports for parents.
+                    </p>
+                </div>
+
+                <!-- System Metadata -->
+                <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+                    <div class="flex items-center gap-2 mb-3 text-slate-500 font-bold text-[10px] uppercase tracking-wider">
+                        <span class="material-symbols-outlined text-sm">database</span>
+                        System Metadata
+                    </div>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between items-center text-slate-600 dark:text-slate-400">
+                            <span>Teacher:</span><span id="meta-teacher" class="font-medium text-slate-900 dark:text-white">—</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600 dark:text-slate-400">
+                            <span>Class:</span><span id="meta-class" class="font-medium text-slate-900 dark:text-white">—</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600 dark:text-slate-400">
+                            <span>Tenant:</span><span class="font-medium text-emerald-600">Isolated ✓</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ── CBSE Data Model ──────────────────────────────────────────────────────
+        const DomainContextMapping = {
+            "Science": ["Laboratory (Science/Math Lab)", "Environment/Field Tour", "Library/Self-Study"],
+            "Mathematics": ["Laboratory (Science/Math Lab)", "Library/Self-Study"],
+            "Art Education": ["Art & Craft Room"],
+            "Music": ["Music/Dance Class"],
+            "Drama & Theatre": ["Music/Dance Class"],
+            "Physical & Health Education": ["Playground (Sports/Recess)"],
+        };
+
+        const SuggestionMapping = {
+            "Science": {
+                "Laboratory (Science/Math Lab)": ["Shared equipment fairly", "Collaborated on the experiment", "Followed lab safety in a group"],
+                "default": ["Encourage inquiry-based learning", "Support scientific documentation"]
+            },
+            "Mathematics": {
+                "Laboratory (Science/Math Lab)": ["Used manipulatives correctly", "Verified results with peers"],
+                "default": ["Practice problem solving", "Focus on stepwise reasoning"]
+            },
+            "Physical & Health Education": {
+                "Playground (Sports/Recess)": ["Captained the team well", "Motivated peers during the match", "Organized the relay lineup"],
+                "default": ["Refine physical coordination", "Promote active participation"]
+            },
+            "Leadership": {
+                "default": ["Take initiative in class duties", "Mentor a classmate in need"]
+            },
+            "Collaboration": {
+                "default": ["Listen actively to group ideas", "Contribute evenly to team projects"]
+            },
+            "Interpersonal Conflict": {
+                "default": ["Recommend remedial mentoring", "Parental consultation", "Counseling session scheduled", "Lacks team harmony", "Behavior contract signed"]
+            },
+            "Verbal Misconduct": {
+                "default": ["Counseling session recommended", "Focus on respectful communication", "Parental consultation"]
+            },
+            "Environment & Property": {
+                "default": ["Does not take care of property", "Enforce school property rules", "Focused supervision in [Location]"]
+            },
+            "Classroom Disruption": {
+                "default": ["Needs structured supervision", "Seat reassignment strategy", "Recommend remedial mentoring"]
+            },
+            "default": ["Encourage consistent effort", "Focus on developmental goals"]
+        };
+
+        const ContextOptions = [
+            { name: "Classroom (During Instruction)", tag: "Global" },
+            { name: "Playground (Sports/Recess)", tag: "Global" },
+            { name: "School Assembly", tag: "Global" },
+            { name: "Corridor", tag: "Global" },
+            { name: "Canteen", tag: "Global" },
+            { name: "School Gate", tag: "Global" },
+            { name: "Washroom", tag: "Global" },
+            { name: "Bus / Transport", tag: "Global" },
+            { name: "Staff Room", tag: "Global" },
+            { name: "Laboratory (Science/Math Lab)", tag: "Scholastic" },
+            { name: "Library/Self-Study", tag: "Scholastic" },
+            { name: "School Program/Event", tag: "Global" },
+            { name: "Environment/Field Tour", tag: "Scholastic" },
+            { name: "Art & Craft Room", tag: "Co-Scholastic" },
+            { name: "Music/Dance Class", tag: "Co-Scholastic" }
+        ];
+
+        const CBSEData = {
+            "Scholastic": {
+                "Language-I": { chips: ["Delivered a confident oral presentation", "Wrote an original, imaginative piece", "Used correct grammar and pronunciation", "Read with fluency and expression", "Demonstrated strong comprehension"] },
+                "Language-II": { chips: ["Showed fluency in second language", "Participated in language activity", "Demonstrated vocabulary range", "Completed written task accurately", "Attempted creative writing in L2"] },
+                "Mathematics": { chips: ["Solved complex problems independently", "Applied logical reasoning to equations", "Demonstrated data analysis skills", "Identified patterns and relationships", "Explained steps clearly to peers"] },
+                "Science": { chips: ["Designed an experiment effectively", "Made accurate scientific observations", "Communicated findings using diagrams", "Applied scientific method correctly", "Asked insightful inquiry questions"] },
+                "Social Science": { chips: ["Articulated historical connections", "Participated in civic discussion", "Identified geographical features", "Showed understanding of economic concepts", "Linked past events to present context"] }
+            },
+            "Co-Scholastic": {
+                "Work Experience": { chips: ["Completed project on time", "Showed innovative design thinking", "Guided peers through the task", "Demonstrated practical skill", "Maintained quality throughout"] },
+                "Art Education": { chips: ["Experimented with new art mediums", "Showed aesthetic sensibility", "Created original artwork", "Expressed emotions through art", "Demonstrated fine motor precision"] },
+                "Physical & Health Education": { chips: ["Led the team with sportsmanship", "Demonstrated agility and coordination", "Followed rules and played fairly", "Encouraged team members", "Achieved personal best performance"] },
+                "Music": { chips: ["Performed with rhythm and pitch accuracy", "Sang or played with expression", "Collaborated in ensemble performance", "Demonstrated musical memory", "Took initiative in rehearsal"] },
+                "Drama & Theatre": { chips: ["Expressed character with conviction", "Memorized lines and stage directions", "Collaborated with cast members", "Showed stage confidence", "Demonstrated improvisational skill"] }
+            },
+            "Life Skills": {
+                "Leadership": { chips: ["Organized a group task effectively", "Took initiative without being asked", "Delegated responsibilities fairly", "Motivated peers during difficulty", "Resolved group conflict constructively"] },
+                "Collaboration": { chips: ["Actively listened to all group members", "Shared resources and ideas generously", "Adapted role to the team's needs", "Supported a struggling peer", "Built group consensus effectively"] },
+                "Discipline": { chips: ["Followed school norms consistently", "Managed time and tasks independently", "Maintain focus during distractions", "Demonstrated self-regulation", "Respected school property"] },
+                "Empathy": { chips: ["Comforted a distressed peer", "Responded to others' emotions thoughtfully", "Included excluded classmates proactively", "Showed awareness of others' feelings", "Acted with compassion during conflict"] },
+                "Thinking Skills": { chips: ["Asked insightful analytical questions", "Solved a problem creatively", "Evaluated options before deciding", "Challenged assumptions respectfully", "Made connections across subjects"] }
+            },
+            "Attitudes & Values": {
+                "Towards Teachers": { chips: ["Listened attentively during instruction", "Asked questions respectfully", "Politely expressed a different view", "Offered help to teacher when needed", "Completed tasks with sincerity"] },
+                "Towards Schoolmates": { chips: ["Collaborated well in group work", "Stood up against negative peer behavior", "Proactively supported a classmate", "Resolved disagreement calmly", "Celebrated peers' achievements genuinely"] },
+                "Towards School Programmes": { chips: ["Participated enthusiastically in the event", "Volunteered for organizational duties", "Represented the school with pride", "Prepared thoroughly for the programme", "Encouraged others to participate"] },
+                "Towards Environment": { chips: ["Actively kept surroundings clean", "Raised awareness about sustainability", "Reduced waste during activities", "Cared for plants and nature on campus", "Inspired others to be eco-conscious"] }
+            },
+            "Personal Social Qualities / Discipline": {
+                "Interpersonal Conflict": { chips: ["Fighting", "Bullying", "Physical Aggression"] },
+                "Verbal Misconduct": { chips: ["Abusing students", "Disrespecting staff"] },
+                "Environment & Property": { chips: ["Damaging school property", "Vandalism"] },
+                "Classroom Disruption": { chips: ["Persistent noise", "Defiance"] }
+            }
+        };
+
+        const domainTips = {
+            "Leadership": "Look for moments when the student initiates action or steers the group.",
+            "Collaboration": "Note if they listen, yield, or lift others without seeking credit.",
+            "Empathy": "Document specific moments—words said, actions taken.",
+            "Mathematics": "Note the reasoning process, not just the correct answer.",
+            "default": "Focus on the 'how' — describe the process, not just the outcome."
+        };
+
+        // ── State ───────────────────────────────────────────────────────────────
+        let currentClassId = '';
+        let currentSectionId = '';
+        let currentTargetStudentId = '';
+        let currentClassName = '';
+        
+        // Selection State
+        let selectedStudent = null;
+        let selectedArea = 'Scholastic';
+        let selectedSubject = '';
+        let behaviorChipSelected = '';
+        let evaluation = '';
+        let selectedTone = 'Positive';
+        
+        // AI Results
+        let aiOptions = null;
+        let aiGeneratedText = '';
+        let voiceRecognition = null;
+
+        // ── Initialization ──────────────────────────────────────────────────────
+        function resolveClassContext() {
+            const params = new URLSearchParams(window.location.search);
+            
+            // Priority: URL params -> localStorage -> blank
+            currentClassId = params.get('classId') || localStorage.getItem('eduobserv_classId') || '';
+            currentSectionId = params.get('sectionId') || localStorage.getItem('eduobserv_sectionId') || '';
+            currentTargetStudentId = params.get('studentId') || '';
+            currentClassName = params.get('className') || localStorage.getItem('eduobserv_className') || '';
+            
+            if (!currentClassName && currentClassId) {
+                currentClassName = currentClassId + (currentSectionId ? ` - ${currentSectionId}` : '');
+            }
+            
+            console.log("Context Resolved:", { currentClassId, currentSectionId, currentClassName });
+
+            if (currentClassName) {
+                const label = document.getElementById('class-context-label');
+                if (label) label.textContent = `Observation for ${currentClassName}`;
+            }
+        }
+
+        function markStep(num) {
+            const badge = document.getElementById(`si-form-${num}`);
+            if (badge) {
+                badge.classList.remove('idle', 'active');
+                badge.classList.add('done');
+            }
+        }
+
+        // ── Student Selection ──────────────────────────────────────────────────
+        function updateSelectedStudent() {
+            const el = document.getElementById('student-select');
+            if (el.selectedIndex > 0) {
+                const opt = el.options[el.selectedIndex];
+                selectedStudent = {
+                    id: opt.value,
+                    first_name: opt.text.split(' ')[0],
+                    last_name: opt.text.split(' ').slice(1).join(' '),
+                    class_id: opt.dataset.class
+                };
+                document.getElementById('student-name-header').textContent = opt.text;
+                markStep(1);
+            }
+        }
+
+        // ── Area / Domain Cascade ───────────────────────────────────────────────
+        function onAreaChange() {
+            selectedArea = document.getElementById('area-select').value;
+            const catSelect = document.getElementById('category-select');
+            const subjects = Object.keys(CBSEData[selectedArea] || {});
+            catSelect.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+            
+            // UI Contrast & Discipline Logic
+            const optionsCard = document.getElementById('observation-options-card');
+            const tonePos = document.getElementById('tone-positive');
+            const toneNeu = document.getElementById('tone-neutral');
+            const opt2Label = document.getElementById('opt-2-label');
+            const isDiscipline = selectedArea === 'Personal Social Qualities / Discipline';
+
+            if (isDiscipline) {
+                // Change card header to Alert Red
+                optionsCard.classList.remove('from-primary/5', 'to-primary/10', 'border-primary/20');
+                optionsCard.classList.add('from-rose-900/5', 'to-rose-900/10', 'border-rose-900/20');
+                optionsCard.querySelector('h3').classList.replace('text-primary', 'text-rose-700');
+                
+                // Hide Positive/Neutral tabs
+                if (tonePos) tonePos.classList.add('hidden');
+                if (toneNeu) toneNeu.classList.add('hidden');
+                
+                // Force Concern if currently on a hidden tone
+                if (selectedTone === 'Positive' || selectedTone === 'Neutral') {
+                    const concernBtn = document.querySelector('[data-tone="Concern"]');
+                    if (concernBtn) setTone(concernBtn);
+                }
+                
+                // Update Option 2 Label & Logic Lock
+                if (opt2Label) opt2Label.innerText = "Option 2: Direct/Factual";
+                
+                // Lock out Encouraging tone for disciplinaries
+                const encouragingBadge = document.getElementById('opt-2-label');
+                if (encouragingBadge) {
+                    encouragingBadge.innerText = "Option 2: Direct/Factual";
+                    encouragingBadge.classList.replace('bg-emerald-100', 'bg-rose-100');
+                    encouragingBadge.classList.replace('text-emerald-600', 'text-rose-600');
+                }
+            } else {
+                // Reset card styling
+                optionsCard.classList.add('from-primary/5', 'to-primary/10', 'border-primary/20');
+                optionsCard.classList.remove('from-rose-900/5', 'to-rose-900/10', 'border-rose-900/20');
+                optionsCard.querySelector('h3').classList.replace('text-rose-700', 'text-primary');
+                
+                // Show tabs
+                if (tonePos) tonePos.classList.remove('hidden');
+                if (toneNeu) toneNeu.classList.remove('hidden');
+                
+                // Reset Option 2 Label
+                if (opt2Label) {
+                    opt2Label.innerText = "Option 2: Encouraging";
+                    opt2Label.classList.replace('bg-rose-100', 'bg-emerald-100');
+                    opt2Label.classList.replace('text-rose-600', 'text-emerald-600');
+                }
+            }
+
+            onCategoryChange();
+            markStep(2);
+        }
+
+        function onCategoryChange() {
+            selectedSubject = document.getElementById('category-select').value || '';
+            renderChips(selectedArea, selectedSubject);
+            renderContexts(); // Update context options based on domain
+            renderSuggestionChips(); // Refresh suggestion chips
+            
+            const tipEl = document.getElementById('obs-tip');
+            if (tipEl) tipEl.textContent = domainTips[selectedSubject] || domainTips['default'];
+        }
+
+        function renderContexts() {
+            const select = document.getElementById('context-select');
+            if (!selectedSubject) {
+                select.innerHTML = '<option value="">— Select Subject first —</option>';
+                select.disabled = true;
+                return;
+            }
+            select.disabled = false;
+
+            // Filter logic: Global + Area-specific + Domain-specific
+            const domainSpecific = DomainContextMapping[selectedSubject] || [];
+            
+            const filtered = ContextOptions.filter(ctx => 
+                ctx.tag === 'Global' || 
+                ctx.tag === selectedArea || 
+                domainSpecific.includes(ctx.name)
+            );
+
+            // Remove duplicates
+            const unique = Array.from(new Set(filtered.map(c => c.name)));
+
+            select.innerHTML = '<option value="">— Select where this was observed —</option>' + 
+                unique.map(name => `<option value="${name}">${name}</option>`).join('');
+            
+            select.value = ""; // Reset
+        }
+
+        function onContextChange() {
+            checkConsistency();
+            renderSuggestionChips(); // Update suggestions when context changes
+            markStep(3);
+        }
+
+        function renderSuggestionChips() {
+            const container = document.getElementById('suggestion-chips-container');
+            if (!container) return;
+            const context = document.getElementById('context-select').value;
+            
+            if (!selectedSubject) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const subjectData = SuggestionMapping[selectedSubject] || SuggestionMapping[selectedArea] || SuggestionMapping['default'];
+            const chips = subjectData[context] || subjectData['default'] || SuggestionMapping['default'];
+
+            container.innerHTML = chips.map(chip => 
+                `<button class="chip-btn border border-primary/20 px-3 py-1.5 rounded-full text-[10px] font-bold bg-white dark:bg-slate-900 transition-all hover:bg-primary/5 text-primary/80" onclick="selectSuggestionChip(this, '${chip.replace(/'/g, "\\'")}')">
+                    + ${chip}
+                </button>`
+            ).join('');
+        }
+
+        function selectSuggestionChip(el, text) {
+            document.querySelectorAll('#suggestion-chips-container .chip-btn').forEach(c => c.classList.remove('selected', 'bg-primary', 'text-white'));
+            el.classList.add('selected', 'bg-primary', 'text-white');
+            
+            const select = document.getElementById('suggestion-select');
+            select.value = text;
+            if (select.value !== text) {
+                const opt = document.createElement('option');
+                opt.value = text;
+                opt.text = text;
+                select.add(opt);
+                select.value = text;
+            }
+            triggerAIGeneration();
+        }
+
+        function onSuggestionDropdownChange() {
+            document.querySelectorAll('#suggestion-chips-container .chip-btn').forEach(c => c.classList.remove('selected', 'bg-primary', 'text-white'));
+            triggerAIGeneration();
+        }
+
+        function checkConsistency() {
+            const context = document.getElementById('context-select').value;
+            if (!context || !selectedSubject) return;
+
+            // Logic Check: Science + Playground = Warning
+            if (selectedSubject === 'Science' && context.includes('Playground')) {
+                showWarning("Are you sure? A Science observation on the Playground is unusual.");
+            }
+            if (behaviorChipSelected === 'Team Spirit' && context.includes('Library')) {
+                showWarning("Team Spirit in a Library? Ensure the description matches the quiet setting.");
+            }
+        }
+
+        function showWarning(msg) {
+            const toast = document.getElementById('save-toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700');
+            toast.classList.add('flex', 'bg-amber-50', 'text-amber-700', 'border', 'border-amber-200');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+
+        function renderChips(area, subject) {
+            const container = document.getElementById('chip-container');
+            const domainData = CBSEData[area]?.[subject];
+            behaviorChipSelected = '';
+            if (!domainData) {
+                container.innerHTML = '<span class="text-slate-400 text-xs italic">No chips for this domain.</span>';
+                return;
+            }
+            container.innerHTML = domainData.chips.map(chip =>
+                `<button class="chip-btn border border-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 transition-all hover:border-primary/50 text-slate-600 dark:text-slate-400" onclick="selectChip(this, '${chip.replace(/'/g, "\\'")}')">
+                    ${chip}
+                </button>`
+            ).join('');
+        }
+
+        function selectChip(el, text) {
+            document.querySelectorAll('.chip-btn').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            behaviorChipSelected = text;
+            renderSuggestionChips(); // Refresh suggestion chips based on behavior
+            markStep(3);
+
+            // Auto-tag sentiment based on Red Flag categories
+            if (selectedArea === 'Personal Social Qualities / Discipline') {
+                if (['Fighting', 'Bullying', 'Physical Aggression', 'Abusing students', 'Disrespecting staff'].includes(text)) {
+                    const btn = document.querySelector('[data-tone="Critical Alert"]');
+                    if(btn) setTone(btn);
+                    // Also auto-select evaluation level to "Needs Support"
+                    setEvaluation('Needs Support');
+                } else if (['Damaging school property', 'Vandalism', 'Persistent noise', 'Defiance'].includes(text)) {
+                    const btn = document.querySelector('[data-tone="Concern"]');
+                    if(btn) setTone(btn);
+                    setEvaluation('Needs Support');
+                }
+            }
+        }
+
+        // ── Evaluation Toggle ───────────────────────────────────────────────────
+        function setEvaluation(level) {
+            evaluation = level;
+            document.querySelectorAll('.eval-option').forEach(opt => opt.classList.remove('active'));
+            const targetId = level === 'Needs Support' ? 'eval-support' : level === 'Progressing' ? 'eval-progress' : 'eval-strength';
+            document.getElementById(targetId).classList.add('active');
+            markStep(4);
+            
+            const hint = document.getElementById('eval-hint');
+            if (level === 'Strength') {
+                hint.innerHTML = '<span class="text-emerald-500 font-bold">⭐ This is an identified strength — the Talent Profile will be updated!</span>';
+            } else {
+                hint.innerText = `Selected: ${level}`;
+            }
+
+            // Auto trigger IF suggestion is already selected
+            const sugg = document.getElementById('suggestion-select').value;
+            if (sugg) triggerAIGeneration();
+        }
+
+        // ── Tone, Word Count & Copying ──────────────────────────────────────────
+        function setTone(btn) {
+            document.querySelectorAll('.tone-btn').forEach(b => {
+                b.classList.remove('active', 'text-primary', 'border', 'border-primary/20', 'shadow-sm', 'bg-white');
+                b.classList.add('text-slate-500', 'hover:bg-slate-100');
+            });
+            btn.classList.add('active', 'text-primary', 'border', 'border-primary/20', 'shadow-sm', 'bg-white');
+            btn.classList.remove('text-slate-500', 'hover:bg-slate-100');
+            selectedTone = btn.dataset.tone;
+        }
+
+        function updateWordCount(text) {
+            const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+            const wc = words.length;
+            const el = document.getElementById('word-count');
+            if (el) {
+                el.innerText = `${wc} words`;
+                el.className = `text-[10px] font-bold ${wc > 45 ? 'text-rose-500' : wc > 35 ? 'text-amber-500' : 'text-emerald-500'}`;
+            }
+            aiGeneratedText = text;
+            updateSaveButtonState();
+        }
+
+        function copyToClipboard() {
+            if (!aiGeneratedText) return;
+            navigator.clipboard.writeText(aiGeneratedText).then(() => {
+                const btn = document.getElementById('copy-btn');
+                const icon = document.getElementById('copy-icon');
+                const text = document.getElementById('copy-text');
+                
+                icon.innerText = 'check';
+                text.innerText = 'Copied!';
+                btn.classList.add('bg-emerald-50', 'text-emerald-600', 'border-emerald-200');
+                btn.classList.remove('bg-white', 'text-slate-500', 'border-slate-200');
+
+                setTimeout(() => {
+                    icon.innerText = 'content_copy';
+                    text.innerText = 'Copy';
+                    btn.classList.remove('bg-emerald-50', 'text-emerald-600', 'border-emerald-200');
+                    btn.classList.add('bg-white', 'text-slate-500', 'border-slate-200');
+                }, 2000);
+            });
+        }
+
+        // ── AI Generation ───────────────────────────────────────────────────────
+        async function triggerAIGeneration() {
+            if (!selectedStudent || !behaviorChipSelected || !evaluation) return;
+
+            const suggestion = document.getElementById('suggestion-select').value;
+            if (!suggestion) return; 
+            
+            // UI State: Show Loader
+            document.getElementById('ai-blank-state').classList.add('hidden');
+            document.getElementById('ai-options-grid').classList.add('hidden');
+            const previewPanel = document.getElementById('ai-final-preview');
+            if (previewPanel) previewPanel.classList.add('hidden');
+            document.getElementById('ai-loader').classList.remove('hidden');
+            
+            // Reset selection
+            aiGeneratedText = "";
+            aiOptions = null;
+            document.querySelectorAll('.ai-option-card').forEach(c => {
+                c.classList.remove('selected');
+                c.querySelector('.select-indicator').classList.remove('bg-primary', 'border-primary');
+                c.querySelector('.material-symbols-outlined').classList.add('hidden');
+            });
+            updateSaveButtonState();
+
+            try {
+                const payload = {
+                    studentName: selectedStudent.first_name + " " + selectedStudent.last_name,
+                    area: selectedArea,
+                    subject: selectedSubject,
+                    context: document.getElementById('context-select').value,
+                    behavior: behaviorChipSelected,
+                    evaluation: evaluation,
+                    suggestion: suggestion,
+                    tone: selectedTone,
+                    indicator: selectedSubject // Pass the domain indicator specifically
+                };
+                
+                const response = await ApiService.generateAnecdote(payload);
+                aiOptions = response;
+
+                // Populate text
+                document.getElementById('opt-1-text').innerText = response.Option_1;
+                document.getElementById('opt-2-text').innerText = response.Option_2;
+                document.getElementById('opt-3-text').innerText = response.Option_3;
+
+                // Show Grid
+                document.getElementById('ai-loader').classList.add('hidden');
+                document.getElementById('ai-options-grid').classList.remove('hidden');
+
+            } catch (err) {
+                console.error("AI Generation failed:", err);
+                document.getElementById('ai-loader').classList.add('hidden');
+                document.getElementById('ai-blank-state').classList.remove('hidden');
+                document.getElementById('ai-blank-state').innerHTML = `<p class="text-rose-500 py-4">Failed to generate options. Tap refresh to retry.</p>`;
+            }
+        }
+
+        function selectOption(idx, el) {
+            if (!aiOptions) return;
+            const key = `Option_${idx}`;
+            aiGeneratedText = aiOptions[key];
+
+            document.querySelectorAll('.ai-option-card').forEach(c => {
+                c.classList.remove('selected');
+                c.querySelector('.select-indicator').classList.remove('bg-primary', 'border-primary');
+                c.querySelector('.material-symbols-outlined').classList.add('hidden');
+            });
+
+            el.classList.add('selected');
+            const target = el.querySelector('.select-indicator');
+            target.classList.add('bg-primary', 'border-primary');
+            el.querySelector('.material-symbols-outlined').classList.remove('hidden');
+
+            const previewPanel = document.getElementById('ai-final-preview');
+            const previewText = document.getElementById('preview-text');
+            if (previewPanel && previewText) {
+                previewPanel.classList.remove('hidden');
+                previewText.value = aiGeneratedText;
+                updateWordCount(aiGeneratedText);
+            }
+
+            updateSaveButtonState();
+        }
+
+        function updateSaveButtonState() {
+            const btn = document.getElementById('save-btn');
+            if (aiGeneratedText && aiGeneratedText.length > 10) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // ── Voice Input ─────────────────────────────────────────────────────────
+        function toggleVoiceInput() {
+            const micBtn = document.getElementById('mic-btn');
+            const noteEl = document.getElementById('optional-note');
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Voice input is not supported in this browser. Please type your note.');
+                return;
+            }
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (voiceRecognition) {
+                voiceRecognition.stop();
+                voiceRecognition = null;
+                micBtn.classList.remove('text-rose-500', 'bg-rose-50');
+                return;
+            }
+            voiceRecognition = new SR();
+            voiceRecognition.continuous = false;
+            voiceRecognition.interimResults = false;
+            voiceRecognition.lang = 'en-IN';
+            voiceRecognition.onresult = e => {
+                noteEl.value += (noteEl.value ? ' ' : '') + e.results[0][0].transcript;
+                voiceRecognition = null;
+                micBtn.classList.remove('text-rose-500', 'bg-rose-50');
+            };
+            voiceRecognition.onerror = () => {
+                voiceRecognition = null;
+                micBtn.classList.remove('text-rose-500', 'bg-rose-50');
+            };
+            voiceRecognition.start();
+            micBtn.classList.add('text-rose-500', 'bg-rose-50');
+        }
+
+        // ── Save Logic ──────────────────────────────────────────────────────────
+        async function saveObservation() {
+            if (!aiGeneratedText) return;
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">progress_activity</span> Saving...';
+
+            const user = ApiService.getSession();
+            const scoreImpact = evaluation === 'Strength' ? 2 : evaluation === 'Progressing' ? 1 : 0;
+
+            const obsPayload = {
+                school_id: user?.school_id || '',
+                student_id: selectedStudent.id,
+                student_name: selectedStudent.first_name + " " + selectedStudent.last_name,
+                teacher_id: user?.id || null,
+                teacher_name: [user?.first_name, user?.last_name].filter(Boolean).join(' '),
+                class_id: currentClassId || '',
+                class_name: currentClassName || '',
+                area: selectedArea,
+                domain_tag: selectedSubject,
+                context: document.getElementById('context-select').value,
+                behavior: behaviorChipSelected,
+                evaluation: evaluation,
+                score_impact: scoreImpact,
+                ai_text: aiGeneratedText,
+                tone: selectedTone === 'Critical Alert' ? 'Critical Alert' : (selectedTone === 'Concern' ? 'Concern' : 'CBSE Compliant'),
+            };
+
+            try {
+                await ApiService.saveStudentObservation(obsPayload);
+                await ApiService.upsertTalentProfile(selectedStudent.id, obsPayload.student_name, selectedSubject, selectedArea, evaluation, user?.school_id);
+                
+                if (evaluation === 'Strength') {
+                    const talentToast = document.getElementById('talent-toast');
+                    talentToast.classList.remove('hide');
+                    talentToast.classList.add('show');
+                } else if (['Critical Alert', 'Concern'].includes(obsPayload.tone)) {
+                    const toast = document.getElementById('save-toast');
+                    document.getElementById('toast-msg').innerText = "Critical Alert Saved & Broadcasted!";
+                    toast.classList.remove('hidden', 'translate-y-20', 'opacity-0');
+                    toast.classList.add('flex', 'bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+                    // Ensure max z-index
+                    toast.classList.add('z-[100]', 'relative');
+                } else {
+                    const toast = document.getElementById('save-toast');
+                    document.getElementById('toast-msg').innerText = "Observation Saved!";
+                    toast.classList.remove('hidden', 'translate-y-20', 'opacity-0');
+                    toast.classList.add('flex', 'bg-emerald-50', 'text-emerald-700');
+                }
+                
+                setTimeout(() => { window.location.href = 'teacher-dashboard.html'; }, 2000);
+            } catch (err) {
+                console.error("Save failed:", err);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<span class="material-symbols-outlined">save</span> Save Observation';
+                alert("Failed to save.");
+            }
+        }
+
+        // ── Population ──────────────────────────────────────────────────────────
+        async function populateStudents() {
+            const select = document.getElementById('student-select');
+            console.log("[DEBUG] Starting populateStudents", { currentClassId, currentSectionId });
+
+            if (!currentClassId) {
+                select.innerHTML = '<option value="">⚠ Choose class first</option>';
+                select.disabled = true;
+                return;
+            }
+            try {
+                select.innerHTML = '<option value="">Loading...</option>';
+                const session = ApiService.getSession();
+                const { data: dbStudents } = await ApiService.getStudentsBySchool(session?.school_id);
+                
+                // Flexible matching for "4" vs "Class 4"
+                const normalizedClassId = currentClassId.replace(/^Class\s+/i, '').trim();
+                
+                const filtered = (dbStudents || []).filter(s => {
+                    const gradeMatch = s.grade === `Class ${normalizedClassId}` ||
+                                       s.grade === normalizedClassId ||
+                                       s.class_id === currentClassId;
+                    
+                    if (currentSectionId) {
+                        return gradeMatch && s.section === currentSectionId;
+                    }
+                    return gradeMatch;
+                });
+                
+                select.innerHTML = '<option value="">— Select student —</option>' + filtered.map(s =>
+                    `<option value="${s.id}" data-class="${s.class_id}">${s.first_name} ${s.last_name || ''}</option>`
+                ).join('');
+                
+                if (currentTargetStudentId) {
+                    select.value = currentTargetStudentId;
+                    updateSelectedStudent();
+                }
+                select.disabled = false;
+            } catch (e) {
+                console.warn('Failed to load students:', e);
+                select.innerHTML = '<option value="">Error loading students</option>';
+            }
+        }
+
+        function updateSelectedStudent() {
+            const el = document.getElementById('student-select');
+            if (el.selectedIndex > 0) {
+                const opt = el.options[el.selectedIndex];
+                selectedStudent = {
+                    id: opt.value,
+                    first_name: opt.text.split(' ')[0],
+                    last_name: opt.text.split(' ').slice(1).join(' ').split(' (')[0],
+                    class_id: opt.dataset.class
+                };
+                
+                // Update header with Identity Block
+                const headerBlock = document.getElementById('header-student-block');
+                if (headerBlock) {
+                    const fullName = `${selectedStudent.first_name} ${selectedStudent.last_name || ''}`;
+                    const initials = selectedStudent.first_name[0] + (selectedStudent.last_name ? selectedStudent.last_name[0] : '');
+                    headerBlock.innerHTML = ApiService.renderUserIdentityBlock(fullName, initials, selectedStudent.id, 'student');
+                }
+                markStep(1);
+            }
+        }
+
+        // ── App Init ────────────────────────────────────────────────────────────
+        // ── App Init ────────────────────────────────────────────────────────────
+        async function initApp() {
+            const user = await ApiService.requireRole(['teacher', 'school_admin']);
+            if (!user) return;
+            
+            // Populate metadata teacher
+            const metaTeacher = document.getElementById('meta-teacher');
+            if (metaTeacher) {
+                const initials = user.first_name[0] + (user.last_name ? user.last_name[0] : '');
+                metaTeacher.innerHTML = ApiService.renderUserIdentityBlock(`${user.first_name} ${user.last_name || ''}`, initials, user.id, 'staff');
+            }
+
+            // Populate Sidebar Profile
+            const sidebarName = document.getElementById('sidebar-user-name');
+            const sidebarInitials = document.getElementById('sidebar-initials');
+            if (sidebarName && sidebarInitials) {
+                sidebarName.textContent = `${user.first_name} ${user.last_name || ''}`;
+                sidebarInitials.textContent = (user.first_name[0] + (user.last_name ? user.last_name[0] : '')).toUpperCase();
+            }
+
+            // Populate Header Profile
+            const headerUserName = document.getElementById('headerUserName');
+            const headerAvatar = document.getElementById('headerAvatar');
+            if (headerUserName && headerAvatar) {
+                headerUserName.textContent = `${user.first_name} ${user.last_name || ''}`;
+                headerAvatar.textContent = (user.first_name[0] + (user.last_name ? user.last_name[0] : '')).toUpperCase();
+            }
+
+            // Global Navigation
+            ApiService.initGlobalNavigation();
+
+            resolveClassContext();
+            await populateStudents();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Live word count as user edits preview
+            const previewEl = document.getElementById('preview-text');
+            if (previewEl) {
+                previewEl.addEventListener('input', (e) => updateWordCount(e.target.value));
+            }
+            initApp();
+        });
+    </script>
+
+    <script src="api.js"></script>
+</body>
+
+</html>

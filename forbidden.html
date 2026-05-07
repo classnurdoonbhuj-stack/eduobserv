@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>403 – Access Denied | EduObserv</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: "#2617cf" },
+                    fontFamily: { display: ["Inter", "sans-serif"] },
+                },
+            },
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+
+<body class="bg-[#f8fafc] text-slate-900 flex flex-col items-center justify-center min-h-screen px-4">
+
+    <!-- Background decoration -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-0 left-0 right-0 h-64 bg-primary opacity-5"
+            style="background-image: radial-gradient(circle at 2px 2px, #2617cf 1px, transparent 0); background-size: 24px 24px;">
+        </div>
+    </div>
+
+    <div class="relative z-10 text-center max-w-md mx-auto">
+        <!-- Animated lock icon -->
+        <div class="float-anim w-24 h-24 bg-red-50 border-2 border-red-100 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-lg shadow-red-100">
+            <span class="material-symbols-outlined text-5xl text-red-400" style="font-variation-settings: 'FILL' 1;">lock</span>
+        </div>
+
+        <!-- Error code -->
+        <div class="inline-flex items-center gap-2 bg-red-50 border border-red-100 rounded-full px-4 py-1.5 mb-6">
+            <div class="w-2 h-2 rounded-full bg-red-400 animate-pulse"></div>
+            <span class="text-xs font-bold text-red-500 uppercase tracking-widest">Error 403 – Forbidden</span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold text-slate-900 mb-3">Access Denied</h1>
+        <p class="text-slate-500 mb-2 leading-relaxed">
+            Your account does not have permission to view this page.
+        </p>
+        <p class="text-slate-400 text-sm mb-10" id="roleInfo">
+            <!-- Role context shown here -->
+        </p>
+
+        <!-- Action buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="goToDashboard()"
+                class="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all">
+                <span class="material-symbols-outlined text-sm">home</span>
+                Go to My Dashboard
+            </button>
+            <button onclick="signOut()"
+                class="flex items-center justify-center gap-2 px-6 py-3 bg-white text-slate-600 font-semibold rounded-xl border border-slate-200 hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined text-sm">logout</span>
+                Sign Out
+            </button>
+        </div>
+
+        <!-- Footer brand -->
+        <div class="mt-16 flex items-center justify-center gap-2 text-slate-300">
+            <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">widgets</span>
+            <span class="text-xs font-bold">EduObserv Platform</span>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        // Role-to-dashboard mapping
+        const ROLE_DASHBOARDS = {
+            'super_admin': 'super-admin.html',
+            'school_admin': 'school-admin.html',
+            'principal': 'principal-insights.html',
+            'teacher': 'teacher-dashboard.html',
+        };
+
+        const ROLE_LABELS = {
+            'super_admin': 'Super Administrator',
+            'school_admin': 'School Administrator',
+            'principal': 'Principal',
+            'teacher': 'Teacher',
+        };
+
+        // Detect current user role from URL param or session
+        const urlParams = new URLSearchParams(window.location.search);
+        const roleFromUrl = urlParams.get('role');
+
+        function getEffectiveRole() {
+            if (roleFromUrl) return roleFromUrl;
+            try {
+                const session = sessionStorage.getItem('eduobserv_session');
+                if (session) {
+                    const user = JSON.parse(session);
+                    return (user.role || '').toLowerCase().replace(/ /g, '_');
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        const role = getEffectiveRole();
+
+        // Show role context
+        const roleInfoEl = document.getElementById('roleInfo');
+        if (role) {
+            const label = ROLE_LABELS[role] || role;
+            roleInfoEl.textContent = `You are signed in as: ${label}. This page is restricted to a different role.`;
+        } else {
+            roleInfoEl.textContent = 'You may not be signed in. Please sign in with an authorized account.';
+        }
+
+        function goToDashboard() {
+            const dest = ROLE_DASHBOARDS[role] || 'index.html';
+            window.location.href = dest;
+        }
+
+        async function signOut() {
+            try { await ApiService.logout(); } catch (e) {}
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="api.js"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: { "display": ["Inter"] },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <title>Student Observation Profile — EduObserve</title>
+    <style>
+        body { min-height: 100vh; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400; line-height: 1; vertical-align: middle; }
+        .risk-badge { @apply px-4 py-2 rounded-xl text-lg font-bold shadow-lg; }
+        .stat-card { @apply bg-white border border-slate-200 p-4 rounded-xl shadow-sm text-center; }
+        .strength-card { @apply bg-white border border-slate-200 p-5 rounded-xl shadow-sm hover:shadow-md transition-shadow; }
+        .monitoring-card { @apply bg-white border border-slate-200 p-5 rounded-xl shadow-sm; }
+        .timeline-item { @apply relative pl-8 pb-8 last:pb-0; }
+        .timeline-item::before { content: ''; @apply absolute left-3 top-2 bottom-0 w-0.5 bg-slate-200; }
+        .timeline-item:last-child::before { display: none; }
+        .timeline-dot { @apply absolute left-0 top-1.5 size-6 rounded-full border-2 border-white flex items-center justify-center text-white; }
+        
+        /* Sidebar Item Active */
+        .sidebar-item.active { @apply bg-white/10 text-white; }
+        .sidebar-item:not(.active) { @apply text-indigo-100/70 hover:bg-white/5 hover:text-white transition-all; }
+    </style>
+</head>
+
+<body class="bg-slate-50 font-display text-slate-900 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:flex w-64 flex-col bg-primary sticky top-0 h-screen transition-all z-50">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="text-primary flex size-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-lg shadow-white/10">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-none">EduObserve</h1>
+                        <span class="text-[10px] text-indigo-200/50 font-bold uppercase tracking-widest mt-1">Analytics Engine</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 mt-4 text-white">
+                    <a href="teacher-dashboard.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">dashboard</span> Dashboard
+                    </a>
+                    <a href="students.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold active">
+                        <span class="material-symbols-outlined">group</span> Students
+                    </a>
+                    <a href="new-observation.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">add_circle</span> New Entry
+                    </a>
+                    <a href="export-center.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">bar_chart</span> Analytics
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/5">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-100 flex items-center justify-center font-bold text-xs" id="sidebar-initials">T</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white truncate" id="sidebar-user-name">Staff User</p>
+                        <p class="text-[9px] text-indigo-300/60 font-medium uppercase tracking-tighter">Academic Faculty</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200 h-16 flex items-center px-6 justify-between">
+                <div class="flex items-center gap-4">
+                    <button class="lg:hidden p-2 -ml-2 text-slate-600">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <nav class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                        <a href="students.html" class="hover:text-primary transition-colors">Students</a>
+                        <span class="material-symbols-outlined text-xs">chevron_right</span>
+                        <span class="text-slate-700">Observation Profile</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-xs font-bold text-slate-900" id="headerUserName">Teacher</p>
+                        <p class="text-[10px] text-primary font-semibold uppercase tracking-tighter">School Portal</p>
+                    </div>
+                    <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold" id="headerAvatar">?</div>
+                </div>
+            </header>
+
+            <main class="flex-1 p-6 space-y-8 max-w-7xl mx-auto w-full">
+                
+                <!-- 1️⃣ Student Overview -->
+                <section>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                            <span class="material-symbols-outlined text-lg">person</span>
+                            Student Overview
+                        </h2>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="stat-card">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Name</p>
+                            <p id="ov-name" class="text-sm font-bold text-slate-800">—</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Class / Sec</p>
+                            <p id="ov-class" class="text-sm font-bold text-slate-800">—</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Adm No.</p>
+                            <p id="ov-adm" class="text-sm font-bold text-slate-800">—</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Attendance</p>
+                            <p class="text-sm font-bold text-emerald-600">94%</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Behavior Score</p>
+                            <p id="ov-score" class="text-sm font-bold text-primary">0.0 / 5</p>
+                        </div>
+                        <div class="stat-card">
+                            <p class="text-[10px] text-slate-400 font-bold uppercase mb-1">Last Observation</p>
+                            <p id="ov-last" class="text-sm font-bold text-slate-800">—</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2️⃣ Behavior Risk Indicator -->
+                <section class="max-w-2xl">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div class="space-y-1 text-center sm:text-left">
+                            <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center justify-center sm:justify-start gap-2">
+                                <span class="material-symbols-outlined text-lg">warning</span>
+                                Early Warning System
+                            </h2>
+                            <p class="text-xs text-slate-400">Calculated based on positive vs. repeated concern frequency</p>
+                        </div>
+                        <div id="risk-badge" class="risk-badge bg-slate-100 text-slate-500">
+                            Loading...
+                        </div>
+                    </div>
+                </section>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- 3️⃣ Strength Profile -->
+                    <section class="space-y-4">
+                        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                            <span class="material-symbols-outlined text-lg text-emerald-500">verified</span>
+                            Strength Profile (Positive Abilities)
+                        </h2>
+                        <div id="strength-grid" class="grid sm:grid-cols-2 gap-4">
+                            <!-- Strength cards injected here -->
+                        </div>
+                    </section>
+
+                    <!-- 4️⃣ Behavior Monitoring -->
+                    <section class="space-y-4">
+                        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                            <span class="material-symbols-outlined text-lg text-rose-500">analytics</span>
+                            Behavior Monitoring
+                        </h2>
+                        <div id="monitoring-grid" class="grid sm:grid-cols-2 gap-4">
+                            <!-- Monitoring cards injected here -->
+                        </div>
+                    </section>
+                </div>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- 5️⃣ Observation Timeline -->
+                    <section class="lg:col-span-2 space-y-4">
+                        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                            <span class="material-symbols-outlined text-lg">timeline</span>
+                            Observation Timeline
+                        </h2>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                            <div id="timeline-container" class="space-y-0">
+                                <!-- Timeline items injected here -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 6️⃣ Teacher Intervention Tracker -->
+                    <section class="space-y-4">
+                        <h2 class="text-sm font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                            <span class="material-symbols-outlined text-lg text-indigo-500">assignment_turned_in</span>
+                            Intervention Tracker
+                        </h2>
+                        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-bold text-slate-400 uppercase">New Action</label>
+                                <select id="int-action" class="w-full text-xs rounded-lg border-slate-200 bg-slate-50">
+                                    <option value="Counseling given">Counseling given</option>
+                                    <option value="Parent informed">Parent informed</option>
+                                    <option value="Warning issued">Warning issued</option>
+                                    <option value="Positive reinforcement">Positive reinforcement</option>
+                                </select>
+                                <textarea id="int-notes" rows="2" placeholder="Notes..." class="w-full text-xs rounded-lg border-slate-200 bg-slate-50 resize-none"></textarea>
+                                <div class="flex items-center justify-between gap-2">
+                                    <input type="date" id="int-followup" class="text-xs rounded-lg border-slate-200 bg-slate-50 py-1 flex-1">
+                                    <button onclick="saveIntervention()" class="bg-primary text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-primary/90">Add</button>
+                                </div>
+                            </div>
+                            <hr class="border-slate-100">
+                            <div id="intervention-list" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                                <!-- Interventions list injected here -->
+                                <p class="text-center text-xs text-slate-400 italic py-4">No interventions recorded yet.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 7️⃣ AI Insight Summary -->
+                <section class="space-y-4 pb-20">
+                    <div class="bg-indigo-900 text-indigo-100 rounded-2xl p-8 shadow-xl shadow-primary/20 relative overflow-hidden">
+                        <div class="relative z-10 space-y-4">
+                            <h2 class="text-sm font-bold uppercase tracking-widest flex items-center gap-2 text-indigo-300">
+                                <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">auto_awesome</span>
+                                AI Insight Summary
+                            </h2>
+                            <p id="ai-insight" class="text-lg leading-relaxed font-medium">
+                                Analyzing behavioral patterns...
+                            </p>
+                        </div>
+                        <div class="absolute -right-20 -top-20 size-64 bg-white/5 rounded-full blur-3xl"></div>
+                        <div class="absolute -left-20 -bottom-20 size-64 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let studentId = '';
+        let studentData = null;
+
+        async function initPage() {
+            const params = new URLSearchParams(window.location.search);
+            studentId = params.get('studentId') || params.get('id');
+            if (!studentId) {
+                window.location.href = 'students.html';
+                return;
+            }
+
+            const user = await ApiService.requireRole(['teacher', 'school_admin']);
+            if (!user) return;
+            
+            // Header
+            document.getElementById('headerUserName').textContent = user.first_name + ' ' + (user.last_name || '');
+            document.getElementById('sidebar-user-name').textContent = user.first_name + ' ' + (user.last_name || '');
+            document.getElementById('headerAvatar').textContent = user.first_name[0] + (user.last_name ? user.last_name[0] : '');
+
+            await loadStudentData();
+            await loadAnalytics();
+            await loadInterventions();
+        }
+
+        async function loadStudentData() {
+            try {
+                const session = ApiService.getSession();
+                const students = await ApiService._dbFetch(ApiService._dbUrl('students', { id: `eq.${studentId}` }));
+                if (students && students.length > 0) {
+                    studentData = students[0];
+                    document.getElementById('ov-name').textContent = studentData.first_name + ' ' + (studentData.last_name || '');
+                    document.getElementById('ov-class').textContent = studentData.class_name || 'N/A';
+                    document.getElementById('ov-adm').textContent = studentData.admission_no || studentData.id.slice(0, 8).toUpperCase();
+                }
+            } catch (e) {
+                console.error("Failed to load student:", e);
+            }
+        }
+
+        async function loadAnalytics() {
+            const metrics = await ApiService.calculateBehaviorMetrics(studentId);
+            
+            // 1. Overview Score & Last Obs
+            document.getElementById('ov-score').textContent = metrics.behaviorScore + ' / 5';
+            if (metrics.observations.length > 0) {
+                const lastDate = new Date(metrics.observations[0].created_at);
+                document.getElementById('ov-last').textContent = lastDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            // 2. Risk Indicator
+            const riskBadge = document.getElementById('risk-badge');
+            riskBadge.className = 'risk-badge ';
+            if (metrics.riskLevel.includes('High')) riskBadge.classList.add('bg-rose-500', 'text-white');
+            else if (metrics.riskLevel.includes('Monitoring')) riskBadge.classList.add('bg-amber-400', 'text-white');
+            else riskBadge.classList.add('bg-emerald-500', 'text-white');
+            riskBadge.textContent = metrics.riskLevel;
+
+            // 3. Strength Profile
+            const strengthGrid = document.getElementById('strength-grid');
+            const strengths = ['Leadership', 'Creativity', 'Collaboration', 'Problem Solving', 'Teamwork'];
+            strengthGrid.innerHTML = strengths.map(s => {
+                const count = metrics.observations.filter(o => o.domain_tag === s && ApiService.getBucket(o) === 'positive').length;
+                const stars = count >= 3 ? '⭐⭐⭐⭐' : count >= 1 ? '⭐⭐⭐' : count === 0 ? '☆☆☆☆' : '⭐⭐';
+                return `
+                    <div class="strength-card">
+                        <div class="flex justify-between items-start mb-2">
+                             <h3 class="text-xs font-bold text-slate-700">${s}</h3>
+                             <span class="text-[10px] text-emerald-600 font-bold">+${count}</span>
+                        </div>
+                        <div class="text-amber-400 text-sm mb-3">${stars}</div>
+                        <p class="text-[10px] text-slate-400">Strength Observations: ${count}</p>
+                    </div>
+                `;
+            }).join('');
+
+            // 4. Behavior Monitoring
+            const monitoringGrid = document.getElementById('monitoring-grid');
+            const behaviors = [
+                'Interpersonal Conflict', 'Verbal Misconduct', 'Environment & Property', 
+                'Classroom Disruption', 'Respect for Peers', 'Following Instructions'
+            ];
+            monitoringGrid.innerHTML = behaviors.map(b => {
+                const pos = metrics.observations.filter(o => (o.category === b || o.domain_tag === b) && ApiService.getBucket(o) === 'positive').length;
+                const neg = metrics.observations.filter(o => (o.category === b || o.domain_tag === b) && ApiService.getBucket(o) === 'negative').length;
+                
+                let statusColor = 'bg-emerald-100 text-emerald-600';
+                let statusLabel = 'Positive';
+                if (neg > 1) { statusColor = 'bg-rose-100 text-rose-600'; statusLabel = 'Concern'; }
+                else if (neg === 1) { statusColor = 'bg-amber-100 text-amber-600'; statusLabel = 'Monitoring'; }
+
+                return `
+                    <div class="monitoring-card">
+                         <div class="flex justify-between items-center mb-3">
+                             <h3 class="text-xs font-bold text-slate-700">${b}</h3>
+                             <span class="px-2 py-0.5 rounded text-[8px] font-bold uppercase ${statusColor}">${statusLabel}</span>
+                         </div>
+                         <div class="grid grid-cols-2 gap-2 text-[10px]">
+                            <div class="bg-slate-50 p-1.5 rounded text-center">
+                                <span class="block text-slate-400">Positive</span>
+                                <span class="font-bold text-emerald-600">${pos}</span>
+                            </div>
+                            <div class="bg-slate-50 p-1.5 rounded text-center">
+                                <span class="block text-slate-400">Concerns</span>
+                                <span class="font-bold text-rose-600">${neg}</span>
+                            </div>
+                         </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 5. Timeline
+            const timeline = document.getElementById('timeline-container');
+            if (metrics.observations.length === 0) {
+                timeline.innerHTML = '<p class="text-center text-xs text-slate-400 italic">No observation history found.</p>';
+            } else {
+                timeline.innerHTML = metrics.observations.map(o => {
+                    const isPos = ApiService.getBucket(o) === 'positive';
+                    const date = new Date(o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                    return `
+                        <div class="timeline-item">
+                            <div class="timeline-dot ${isPos ? 'bg-emerald-500' : 'bg-rose-500'}">
+                                <span class="material-symbols-outlined text-[10px]">${isPos ? 'check' : 'warning'}</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">${date}</span>
+                                <p class="text-xs font-bold text-slate-800 my-0.5">${o.category || o.domain_tag || 'Observation'}</p>
+                                <p class="text-[11px] text-slate-600 line-clamp-1">${o.ai_text || o.content || o.behavior}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 7. AI Insight Summary
+            const insightEl = document.getElementById('ai-insight');
+            if (metrics.observations.length > 0) {
+                const posTags = [...new Set(metrics.observations.filter(o => ApiService.getBucket(o) === 'positive').map(o => o.domain_tag))].slice(0, 2);
+                const negTags = [...new Set(metrics.observations.filter(o => ApiService.getBucket(o) === 'negative').map(o => o.domain_tag))].slice(0, 1);
+                
+                let text = `${studentData?.first_name || 'The student'} shows strong ability in ${posTags.join(' and ') || 'various areas'}. `;
+                if (negTags.length > 0) {
+                    text += `However, occasional challenges with ${negTags[0]} have been noted. Recent logs suggest a ${metrics.riskLevel.includes('Low') ? 'stable' : 'monitored'} growth trajectory.`;
+                } else {
+                    text += `Consistency in positive behaviors contributes to a very low behavior risk profile.`;
+                }
+                insightEl.textContent = text;
+            } else {
+                insightEl.textContent = "Insufficient data to generate behavioral insights. Please record more observations to enable AI analysis.";
+            }
+        }
+
+        async function loadInterventions() {
+            const { data } = await ApiService.getInterventions(studentId);
+            const list = document.getElementById('intervention-list');
+            if (data.length === 0) {
+                list.innerHTML = '<p class="text-center text-xs text-slate-400 italic py-4">No interventions recorded yet.</p>';
+                return;
+            }
+            list.innerHTML = data.map(i => `
+                <div class="p-3 bg-indigo-50/50 border border-indigo-100 rounded-xl space-y-1">
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold text-indigo-700 uppercase">${i.action_taken}</span>
+                        <span class="text-[9px] text-slate-400 font-bold">${new Date(i.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600">${i.notes || ''}</p>
+                    ${i.follow_up_date ? `
+                        <div class="flex items-center gap-1 text-[9px] text-indigo-500 font-bold">
+                            <span class="material-symbols-outlined text-[10px]">event</span>
+                            Follow-up: ${new Date(i.follow_up_date).toLocaleDateString()}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function saveIntervention() {
+            const action = document.getElementById('int-action').value;
+            const notes = document.getElementById('int-notes').value;
+            const date = document.getElementById('int-followup').value;
+            
+            if (!action) return;
+
+            try {
+                await ApiService.saveIntervention({
+                    student_id: studentId,
+                    action_taken: action,
+                    notes: notes,
+                    follow_up_date: date
+                });
+                document.getElementById('int-notes').value = '';
+                document.getElementById('int-followup').value = '';
+                await loadInterventions();
+            } catch (e) {
+                alert("Failed to save intervention.");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

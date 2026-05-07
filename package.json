@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@insforge/sdk": "^1.1.6"
+  }
+}

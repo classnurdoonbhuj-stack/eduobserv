@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#2617cf", "background-light": "#f6f6f8" },
+                    fontFamily: { "display": ["Inter", "sans-serif"] },
+                }
+            }
+        }
+    </script>
+    <title>Phrase Library — EduObserv</title>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400;
+            line-height: 1;
+            vertical-align: middle;
+            display: inline-flex;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 font-display text-slate-900 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-white/5 sticky top-0 h-screen transition-all z-50">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="text-white flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-none">EduObserve</h1>
+                        <span class="text-[10px] text-indigo-200/50 font-bold uppercase tracking-widest mt-1">Resource Center</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 mt-4">
+                    <a href="school-admin.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">dashboard</span> Dashboard
+                    </a>
+                    <a href="manage-staff.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">supervisor_account</span> Staff
+                    </a>
+                    <a href="students.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">group</span> Students
+                    </a>
+                    <a href="phrase-library.html" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">auto_stories</span> Library
+                    </a>
+                    <a href="export-center.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">bar_chart</span> Reports
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/5">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-200 flex items-center justify-center font-bold text-xs" id="sidebar-initials">AD</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white truncate" id="sidebar-user-name">Admin User</p>
+                        <p class="text-[9px] text-indigo-300/60 font-medium uppercase tracking-tighter">School Admin</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200 h-16 flex items-center px-6 justify-between">
+                <div class="lg:hidden flex items-center gap-4">
+                    <button class="p-2 -ml-2 text-slate-600">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <h2 class="font-bold text-sm">EduObserve</h2>
+                </div>
+
+                <div class="hidden lg:block">
+                    <h2 class="text-sm font-bold text-slate-700" id="schoolName">Loading School...</h2>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">search</span>
+                    </button>
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors relative">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">notifications</span>
+                        <span class="absolute top-2 right-2 size-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 mx-1"></div>
+                    <div class="flex items-center gap-3 ml-2" id="header-profile-block">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs font-bold text-slate-900" id="headerUserName">Loading...</p>
+                            <p class="text-[10px] text-primary font-semibold uppercase tracking-tighter">Access Granted</p>
+                        </div>
+                        <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold" id="headerAvatar">
+                            ?
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-8">
+                <div class="mb-8 bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="size-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600">
+                            <span class="material-symbols-outlined text-sm">auto_stories</span>
+                        </div>
+                        <div>
+                            <span class="text-sm font-bold text-indigo-800">Phrase Library Active</span>
+                            <p class="text-[10px] text-indigo-600 font-medium">Standardized comments for observation accuracy</p>
+                        </div>
+                    </div>
+                    <div class="text-[10px] text-indigo-600 font-bold uppercase tracking-widest hidden sm:block">Curated Content</div>
+                </div>
+
+            <!-- Category Filter -->
+            <div class="flex flex-wrap gap-2 mb-5" id="categoryFilters">
+                <button onclick="filterCategory('all')" data-cat="all"
+                    class="cat-btn px-3 py-1.5 bg-primary text-white text-xs font-semibold rounded-full transition-all">All</button>
+                <button onclick="filterCategory('behavior')" data-cat="behavior"
+                    class="cat-btn px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full hover:bg-primary hover:text-white transition-all">Behavior</button>
+                <button onclick="filterCategory('academic')" data-cat="academic"
+                    class="cat-btn px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full hover:bg-primary hover:text-white transition-all">Academic</button>
+                <button onclick="filterCategory('social')" data-cat="social"
+                    class="cat-btn px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full hover:bg-primary hover:text-white transition-all">Social</button>
+                <button onclick="filterCategory('participation')" data-cat="participation"
+                    class="cat-btn px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full hover:bg-primary hover:text-white transition-all">Participation</button>
+            </div>
+
+            <!-- Search -->
+            <div class="flex items-center gap-3 mb-5 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                <span class="material-symbols-outlined text-slate-400">search</span>
+                <input id="searchInput" type="text" placeholder="Search phrases..."
+                    class="flex-1 bg-transparent outline-none text-sm text-slate-700 placeholder-slate-400" />
+            </div>
+
+            <!-- Phrases Grid -->
+            <div id="phrasesGrid" class="space-y-3"></div>
+        </main>
+
+        </div>
+    </div>
+
+    <!-- Add Phrase Modal -->
+    <div id="addPhraseModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+        onclick="if(event.target===this)this.classList.add('hidden')">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-bold">Add New Phrase</h3>
+                <button onclick="document.getElementById('addPhraseModal').classList.add('hidden')"
+                    class="p-2 hover:bg-slate-100 rounded-full">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <form id="addPhraseForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                    <select id="pCategory"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                        <option value="behavior">Behavior</option>
+                        <option value="academic">Academic</option>
+                        <option value="social">Social</option>
+                        <option value="participation">Participation</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tone</label>
+                    <select id="pTone"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+                        <option value="positive">Positive</option>
+                        <option value="constructive">Constructive</option>
+                        <option value="neutral">Neutral</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Phrase *</label>
+                    <textarea id="pText" rows="3" required
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
+                        placeholder="e.g., Demonstrates exceptional leadership in group activities..."></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="document.getElementById('addPhraseModal').classList.add('hidden')"
+                        class="flex-1 px-4 py-2 border border-slate-300 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 px-4 py-2 bg-primary text-white rounded-xl text-sm font-bold hover:bg-primary/90">Add
+                        Phrase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        let currentCategory = 'all';
+
+        async function initApp() {
+            const user = await ApiService.requireRole(['teacher', 'school_admin', 'principal']);
+            if (!user) return;
+
+            // Update branding
+            if (user) {
+                const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                const initials = user.first_name[0] + (user.last_name ? user.last_name[0] : '');
+
+                const nameEl = document.getElementById('headerUserName');
+                const sidebarNameEl = document.getElementById('sidebar-user-name');
+                const avatarEl = document.getElementById('headerAvatar');
+                const sidebarInitials = document.getElementById('sidebar-initials');
+
+                if (nameEl) nameEl.textContent = fullName;
+                if (sidebarNameEl) sidebarNameEl.textContent = fullName;
+                if (avatarEl) avatarEl.textContent = initials.toUpperCase();
+                if (sidebarInitials) sidebarInitials.textContent = initials.toUpperCase();
+
+                if (user.school) {
+                    const schoolH1 = document.getElementById('schoolName');
+                    if (schoolH1) schoolH1.textContent = user.school.name;
+                }
+            }
+            
+            renderPhrases(phrases);
+        }
+
+        let phrases = [
+            { id: 1, category: 'behavior', tone: 'positive', text: 'Demonstrates exceptional self-regulation and consistently follows classroom norms without reminders.' },
+            { id: 2, category: 'behavior', tone: 'constructive', text: 'Would benefit from developing greater focus during independent work sessions to maximize learning potential.' },
+            { id: 3, category: 'academic', tone: 'positive', text: 'Shows strong analytical thinking skills and applies concepts learned in class to novel situations effectively.' },
+            { id: 4, category: 'academic', tone: 'constructive', text: 'Exhibits potential for higher achievement; regular practice with foundational skills would strengthen overall performance.' },
+            { id: 5, category: 'social', tone: 'positive', text: 'Naturally inclusive and collaborative — consistently models respectful peer interactions in group work.' },
+            { id: 6, category: 'social', tone: 'constructive', text: 'Developing confidence in social settings; encouragement in peer discussions will support further growth.' },
+            { id: 7, category: 'participation', tone: 'positive', text: 'Actively contributes to class discussions with thoughtful, well-articulated responses that enrich learning.' },
+            { id: 8, category: 'participation', tone: 'neutral', text: 'Participates when called upon; proactive engagement during open discussions is an area of growth.' },
+            { id: 9, category: 'behavior', tone: 'positive', text: 'Takes initiative in maintaining a productive learning environment by supporting peers and respecting boundaries.' },
+            { id: 10, category: 'academic', tone: 'positive', text: 'Consistently submits work of high quality that reflects thorough research and deep understanding.' },
+        ];
+
+        const toneColors = {
+            positive: 'bg-green-50 text-green-700 border-green-200',
+            constructive: 'bg-amber-50 text-amber-700 border-amber-200',
+            neutral: 'bg-slate-50 text-slate-600 border-slate-200'
+        };
+        const catColors = {
+            behavior: 'bg-purple-100 text-purple-700',
+            academic: 'bg-blue-100 text-blue-700',
+            social: 'bg-pink-100 text-pink-700',
+            participation: 'bg-orange-100 text-orange-700'
+        };
+
+        function renderPhrases(list) {
+            const grid = document.getElementById('phrasesGrid');
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="p-12 text-center text-slate-400"><span class="material-symbols-outlined text-4xl mb-3 block">search_off</span><p>No phrases found.</p></div>`;
+                return;
+            }
+            grid.innerHTML = list.map(p => `
+                <div class="border border-slate-200 rounded-xl p-4 hover:border-primary/40 hover:shadow-sm transition-all group">
+                    <div class="flex items-start justify-between gap-3 mb-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 ${catColors[p.category]} rounded-full text-[10px] font-bold uppercase">${p.category}</span>
+                            <span class="px-2 py-0.5 border ${toneColors[p.tone]} rounded-full text-[10px] font-semibold capitalize">${p.tone}</span>
+                        </div>
+                        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="copyPhrase(${p.id})" class="p-1.5 text-slate-400 hover:text-primary transition-colors" title="Copy phrase">
+                                <span class="material-symbols-outlined text-sm">content_copy</span>
+                            </button>
+                            <button onclick="deletePhrase(${p.id})" class="p-1.5 text-slate-400 hover:text-red-500 transition-colors" title="Delete phrase">
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">${p.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn px-3 py-1.5 bg-primary text-white text-xs font-semibold rounded-full transition-all';
+                } else {
+                    btn.className = 'cat-btn px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full hover:bg-primary hover:text-white transition-all';
+                }
+            });
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            let list = currentCategory === 'all' ? phrases : phrases.filter(p => p.category === currentCategory);
+            if (q) list = list.filter(p => p.text.toLowerCase().includes(q));
+            renderPhrases(list);
+        }
+
+        function copyPhrase(id) {
+            const p = phrases.find(x => x.id === id);
+            if (!p) return;
+            navigator.clipboard.writeText(p.text).then(() => showToast('Phrase copied to clipboard!'));
+        }
+
+        function deletePhrase(id) {
+            const idx = phrases.findIndex(x => x.id === id);
+            if (idx !== -1) {
+                phrases.splice(idx, 1);
+                applyFilters();
+                showToast('Phrase removed.');
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+        document.getElementById('addPhraseForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const newPhrase = {
+                id: Date.now(),
+                category: document.getElementById('pCategory').value,
+                tone: document.getElementById('pTone').value,
+                text: document.getElementById('pText').value.trim()
+            };
+            phrases.unshift(newPhrase);
+            document.getElementById('addPhraseModal').classList.add('hidden');
+            e.target.reset();
+            applyFilters();
+            showToast('Phrase added successfully!');
+        });
+
+        function showToast(message, type = 'success') {
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.className = 'fixed bottom-4 right-4 z-[200] flex flex-col gap-2';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `bg-green-600 text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 transform translate-y-full opacity-0 transition-all duration-300`;
+            toast.innerHTML = `<span class="material-symbols-outlined">check_circle</span><p class="text-sm font-medium">${message}</p>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-full', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+
+</html>

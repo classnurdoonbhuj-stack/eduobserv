@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#2617cf", "background-light": "#f6f6f8" },
+                    fontFamily: { "display": ["Inter", "sans-serif"] },
+                }
+            }
+        }
+    </script>
+    <title>Staff Permissions — EduObserv</title>
+</head>
+
+<body class="bg-[#f8fafc] font-display text-slate-900">
+    <div class="flex flex-col min-h-screen max-w-5xl mx-auto bg-white shadow-sm border-x border-slate-200">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between p-4 border-b border-slate-200 bg-white sticky top-0 z-10 transition-colors">
+            <div class="flex items-center gap-3">
+                <div class="bg-primary/10 p-2 rounded-lg text-primary">
+                    <span class="material-symbols-outlined text-3xl">admin_panel_settings</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">Evergreen High Academy</h1>
+                    <p class="text-slate-500 text-xs font-medium">Staff Role & Permissions</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="school-admin.html"
+                    class="flex items-center gap-2 px-3 py-1.5 text-sm font-semibold text-slate-600 hover:text-primary border border-slate-200 rounded-lg hover:border-primary transition-all">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span>
+                    Dashboard
+                </a>
+                <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold ml-1">
+                    SS</div>
+            </div>
+        </header>
+
+        <!-- Main -->
+        <main class="flex-1 p-4 md:p-6">
+
+            <!-- Page Title + Banner -->
+            <div class="mb-6 bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-start gap-3">
+                <span class="material-symbols-outlined text-primary mt-0.5">security</span>
+                <div>
+                    <h2 class="font-bold text-slate-900">Role-Based Access Control (RBAC)</h2>
+                    <p class="text-sm text-slate-500 mt-0.5">Manage what each staff member can see and do within the
+                        EduObserv platform. Changes take effect immediately.</p>
+                </div>
+            </div>
+
+            <!-- Role Legend -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                <div class="border border-purple-200 bg-purple-50 rounded-xl p-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="h-2.5 w-2.5 rounded-full bg-purple-600 shrink-0"></span>
+                        <span class="text-xs font-bold text-purple-700">School Admin</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Full access: staff, students, reports, permissions</p>
+                </div>
+                <div class="border border-blue-200 bg-blue-50 rounded-xl p-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="h-2.5 w-2.5 rounded-full bg-blue-600 shrink-0"></span>
+                        <span class="text-xs font-bold text-blue-700">Coordinator</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">View all observations, generate reports, manage classes</p>
+                </div>
+                <div class="border border-green-200 bg-green-50 rounded-xl p-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="h-2.5 w-2.5 rounded-full bg-green-600 shrink-0"></span>
+                        <span class="text-xs font-bold text-green-700">Teacher</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Own observations only, phrase library, student profiles</p>
+                </div>
+                <div class="border border-slate-200 bg-slate-50 rounded-xl p-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="h-2.5 w-2.5 rounded-full bg-slate-500 shrink-0"></span>
+                        <span class="text-xs font-bold text-slate-600">Observer</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Read-only: view observations and reports only</p>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1 mb-5 bg-slate-100 p-1 rounded-xl w-fit">
+                <button onclick="switchTab('permissions')" id="tab-permissions"
+                    class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all">
+                    Permissions
+                </button>
+                <button onclick="switchTab('audit')" id="tab-audit"
+                    class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-500 transition-all">
+                    Audit Log
+                </button>
+            </div>
+
+            <!-- Permissions Tab -->
+            <div id="panel-permissions">
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <table class="w-full text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th class="p-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    Staff Member</th>
+                                <th
+                                    class="p-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 hidden sm:table-cell">
+                                    Current Role</th>
+                                <th class="p-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    Change Role</th>
+                                <th
+                                    class="p-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 hidden md:table-cell">
+                                    Last Login</th>
+                                <th
+                                    class="p-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                    Access</th>
+                            </tr>
+                        </thead>
+                        <tbody id="permTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Audit Log Tab -->
+            <div id="panel-audit" class="hidden">
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-50 border-b border-slate-200 flex items-center justify-between px-4 py-3">
+                        <h3 class="font-bold text-sm text-slate-700">Access & Permission Events</h3>
+                        <span
+                            class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Live</span>
+                    </div>
+                    <div id="auditLogList" class="divide-y divide-slate-100"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Nav -->
+        <nav class="border-t border-slate-200 bg-white sticky bottom-0 z-10">
+            <div class="flex items-center justify-around px-2 py-2 max-w-2xl mx-auto">
+                <a class="flex flex-col items-center gap-1 p-2 text-slate-400 hover:text-primary"
+                    href="school-admin.html">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="text-[10px] font-medium">Dashboard</span>
+                </a>
+                <a class="flex flex-col items-center gap-1 p-2 text-primary" href="manage-staff.html">
+                    <span class="material-symbols-outlined fill-1">supervisor_account</span>
+                    <span class="text-[10px] font-bold">Staff</span>
+                </a>
+                <a class="flex flex-col items-center gap-1 p-2 text-slate-400 hover:text-primary" href="students.html">
+                    <span class="material-symbols-outlined">group</span>
+                    <span class="text-[10px] font-medium">Students</span>
+                </a>
+                <a class="flex flex-col items-center gap-1 p-2 text-slate-400 hover:text-primary"
+                    href="phrase-library.html">
+                    <span class="material-symbols-outlined">auto_stories</span>
+                    <span class="text-[10px] font-medium">Library</span>
+                </a>
+                <a class="flex flex-col items-center gap-1 p-2 text-slate-400 hover:text-primary"
+                    href="export-center.html">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                    <span class="text-[10px] font-medium">Reports</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[200] flex flex-col gap-2"></div>
+
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@insforge/sdk';
+        window.insforge = { createClient };
+    </script>
+    <script src="api.js"></script>
+    <script>
+        const roleColors = {
+            'School Admin': 'bg-purple-100 text-purple-700 border-purple-200',
+            'Coordinator': 'bg-blue-100 text-blue-700 border-blue-200',
+            'Teacher': 'bg-green-100 text-green-700 border-green-200',
+            'Observer': 'bg-slate-100 text-slate-600 border-slate-200'
+        };
+
+        let staffData = [];
+        let auditLog = [
+            { user: 'Seymour Skinner', action: 'Role changed', detail: 'Edna Krabappel → Coordinator', time: new Date(Date.now() - 5 * 60000).toISOString() },
+            { user: 'Seymour Skinner', action: 'Login', detail: 'Admin session started', time: new Date(Date.now() - 30 * 60000).toISOString() },
+            { user: 'Edna Krabappel', action: 'Login', detail: 'Teacher session started', time: new Date(Date.now() - 60 * 60000).toISOString() },
+            { user: 'Seymour Skinner', action: 'Access Revoked', detail: 'Observer access revoked for substitute', time: new Date(Date.now() - 2 * 3600000).toISOString() },
+        ];
+
+        function timeAgo(isoStr) {
+            const diff = Date.now() - new Date(isoStr).getTime();
+            const mins = Math.floor(diff / 60000);
+            if (mins < 1) return 'just now';
+            if (mins < 60) return `${mins}m ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs}h ago`;
+            return `${Math.floor(hrs / 24)}d ago`;
+        }
+
+        function renderPermTable() {
+            const tbody = document.getElementById('permTableBody');
+            if (!staffData.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400 text-sm">Loading staff...</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = staffData.map(s => {
+                const name = `${s.first_name || ''} ${s.last_name || ''}`.trim();
+                const initials = (s.first_name?.[0] || 'U') + (s.last_name?.[0] || '');
+                const role = s.role || 'Teacher';
+                const isActive = (s.status || 'Active') === 'Active';
+                const roleClass = roleColors[role] || roleColors['Teacher'];
+                const accessColor = isActive ? 'text-green-500 hover:text-red-500' : 'text-red-400 hover:text-green-500';
+                const accessIcon = isActive ? 'toggle_on' : 'toggle_off';
+                const accessTitle = isActive ? 'Revoke Access' : 'Grant Access';
+                const loginTime = timeAgo(s.created_at || new Date().toISOString());
+
+                return `
+                <tr class="hover:bg-slate-50 transition-colors ${!isActive ? 'opacity-50' : ''}">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="h-9 w-9 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center shrink-0">${initials}</div>
+                            <div>
+                                <p class="font-bold text-slate-900 text-sm">${name || s.email}</p>
+                                <p class="text-xs text-slate-400">${s.email}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4 hidden sm:table-cell">
+                        <span class="px-2.5 py-1 border ${roleClass} rounded-full text-[10px] font-bold uppercase tracking-wider">${role}</span>
+                    </td>
+                    <td class="p-4">
+                        <select onchange="changeRole('${s.id}', this.value)"
+                            class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary bg-white">
+                            <option ${role === 'School Admin' ? 'selected' : ''}>School Admin</option>
+                            <option ${role === 'Coordinator' ? 'selected' : ''}>Coordinator</option>
+                            <option ${role === 'Teacher' ? 'selected' : ''}>Teacher</option>
+                            <option ${role === 'Observer' ? 'selected' : ''}>Observer</option>
+                        </select>
+                    </td>
+                    <td class="p-4 hidden md:table-cell text-xs text-slate-500">${loginTime}</td>
+                    <td class="p-4 text-right">
+                        <button onclick="toggleAccess('${s.id}')" class="p-1.5 ${accessColor} transition-colors" title="${accessTitle}">
+                            <span class="material-symbols-outlined text-xl">${accessIcon}</span>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderAuditLog() {
+            const list = document.getElementById('auditLogList');
+            if (!auditLog.length) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-slate-400">No events recorded yet.</div>`;
+                return;
+            }
+            list.innerHTML = auditLog.map(entry => {
+                const iconMap = { 'Login': 'login', 'Role changed': 'manage_accounts', 'Access Revoked': 'block', 'Access Granted': 'check_circle' };
+                const colorMap = { 'Login': 'text-blue-500', 'Role changed': 'text-purple-500', 'Access Revoked': 'text-red-500', 'Access Granted': 'text-green-500' };
+                const icon = iconMap[entry.action] || 'history';
+                const color = colorMap[entry.action] || 'text-slate-400';
+                return `
+                <div class="flex items-start gap-3 px-4 py-3">
+                    <span class="material-symbols-outlined ${color} text-lg mt-0.5 shrink-0">${icon}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-slate-800">${entry.action}</p>
+                        <p class="text-xs text-slate-500">${entry.detail}</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">by ${entry.user} · ${timeAgo(entry.time)}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function changeRole(id, newRole) {
+            const member = staffData.find(s => String(s.id) === String(id));
+            if (!member) return;
+            const oldRole = member.role;
+            member.role = newRole;
+            auditLog.unshift({
+                user: 'Seymour Skinner',
+                action: 'Role changed',
+                detail: `${member.first_name} ${member.last_name}: ${oldRole} → ${newRole}`,
+                time: new Date().toISOString()
+            });
+            renderPermTable();
+            showToast(`${member.first_name}'s role updated to ${newRole}.`);
+        }
+
+        function toggleAccess(id) {
+            const member = staffData.find(s => String(s.id) === String(id));
+            if (!member) return;
+            const wasActive = (member.status || 'Active') === 'Active';
+            member.status = wasActive ? 'Inactive' : 'Active';
+            auditLog.unshift({
+                user: 'Seymour Skinner',
+                action: wasActive ? 'Access Revoked' : 'Access Granted',
+                detail: `${member.first_name} ${member.last_name} access ${wasActive ? 'revoked' : 'restored'}`,
+                time: new Date().toISOString()
+            });
+            renderPermTable();
+            renderAuditLog();
+            showToast(`${member.first_name} access ${wasActive ? 'revoked' : 'granted'}.`, wasActive ? 'error' : 'success');
+        }
+
+        function switchTab(tab) {
+            document.getElementById('panel-permissions').classList.toggle('hidden', tab !== 'permissions');
+            document.getElementById('panel-audit').classList.toggle('hidden', tab !== 'audit');
+            document.getElementById('tab-permissions').className = tab === 'permissions'
+                ? 'tab-btn px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all'
+                : 'tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-500 transition-all';
+            document.getElementById('tab-audit').className = tab === 'audit'
+                ? 'tab-btn px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition-all'
+                : 'tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-500 transition-all';
+            if (tab === 'audit') renderAuditLog();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+            const icon = type === 'success' ? 'check_circle' : 'block';
+            toast.className = `${bg} text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 transform translate-y-full opacity-0 transition-all duration-300`;
+            toast.innerHTML = `<span class="material-symbols-outlined">${icon}</span><p class="text-sm font-medium">${message}</p>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-full', 'opacity-0'));
+            setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        async function initApp() {
+            try {
+                if (!ApiService.getToken()) {
+                    await ApiService.login('skinner@evergreen.edu', 'password');
+                }
+                const result = await ApiService.getStaff();
+                staffData = result.data || [];
+                renderPermTable();
+                renderAuditLog();
+            } catch (err) {
+                console.error('Init error:', err);
+                renderPermTable();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+
+</html>

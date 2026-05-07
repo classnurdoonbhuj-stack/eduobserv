@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<title>Bulk Anecdote Generator</title>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#f8fafc] font-display text-slate-900 min-h-screen">
+<div class="max-w-2xl mx-auto bg-white shadow-sm border-x border-slate-200 min-h-screen">
+<!-- Header Section -->
+<header class="sticky top-0 z-50 bg-white border-b border-slate-200 px-4 py-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary cursor-pointer">arrow_back</span>
+<h1 class="text-xl font-bold tracking-tight">Bulk Generator</h1>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-slate-500">account_circle</span>
+<div class="text-right hidden sm:block">
+<p class="text-xs font-semibold">T-9821</p>
+<p class="text-[10px] text-slate-500 uppercase">Lead Teacher</p>
+</div>
+</div>
+</header>
+<main class="max-w-2xl mx-auto pb-32">
+<!-- Progress Indicator -->
+<div class="flex w-full flex-row items-center justify-center gap-3 py-6">
+<div class="h-2 w-8 rounded-full bg-primary"></div>
+<div class="h-2 w-2 rounded-full bg-primary/20"></div>
+<div class="h-2 w-2 rounded-full bg-primary/20"></div>
+<div class="h-2 w-2 rounded-full bg-primary/20"></div>
+</div>
+<div class="px-4 space-y-8">
+<!-- Step 1: Select Class -->
+<section>
+<div class="flex items-center gap-2 mb-4">
+<span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs font-bold">1</span>
+<h2 class="text-lg font-bold">Select Class</h2>
+</div>
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+<label class="block">
+<span class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-2 block">Choose active section</span>
+<select class="form-select w-full rounded-lg border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary focus:ring-primary h-12">
+<option>Grade 10 - Computer Science (A)</option>
+<option>Grade 10 - Mathematics (B)</option>
+<option>Grade 11 - Software Engineering</option>
+</select>
+</label>
+</div>
+</section>
+<!-- Step 2: Select Students -->
+<section>
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs font-bold">2</span>
+<h2 class="text-lg font-bold">Select Students</h2>
+</div>
+<button class="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">done_all</span>
+                        Select All
+                    </button>
+</div>
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+<div class="divide-y divide-slate-100 dark:divide-slate-800">
+<!-- Student Item -->
+<div class="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait of a young student smiling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYOBZHfKY33qa6yoLEFnktz4PCJrA3tMw4rbzseHY2GV4b6lxs6XftORyGyYf3jVFAAH-1Cc-SZ0Al0bZ9juzS2eabMjqAcXQdwYQH28iKQPWyI77HG3elEwsbSmn1xFIO5LOSTWRgYXSQJGdOCss_xQ2YhEYKNJ1r-gqaOrzj8tAVaV0wa12qvqF_veVaPFMLcS8iiX2t0MXdIkt3ntt6DlpXglnLtyz7Zl7mzAM5yZEIlbCpRDXUf_aFETUKdTeJJ5hSYNZZBFs"/>
+<div>
+<p class="font-semibold text-sm">Alex Rivera</p>
+<p class="text-xs text-slate-500">ID: #CS-2024-01</p>
+</div>
+</div>
+<input checked="" class="rounded border-slate-300 text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+</div>
+<!-- Student Item -->
+<div class="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait of a teenage girl student" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCou7iVCKSx12Jh1pcvSiGlZnBBWVtUi0Sy-pKydPw2ZccumL1HFFoHGBv4kETHdvYX2Azzlwt-OEnrWkhQ3zUcBU3pIlHlBNhQeeUnQfudq1REaE0lJZ4hQAQZcSd98Xhdg_rvm3Cf6qG6zRW9kb4e4Fnq9Qldt7aOII9h789H59uizEzUo1j6b0_C1InMLnSbbnW4tmHGHhviVwu5c6-ryIrDmWnl9nr-R7ANZF0COEUQIZnJPm602WtxjTX8VEij9AuDx23XVc"/>
+<div>
+<p class="font-semibold text-sm">Sarah Jenkins</p>
+<p class="text-xs text-slate-500">ID: #CS-2024-05</p>
+</div>
+</div>
+<input checked="" class="rounded border-slate-300 text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+</div>
+<!-- Student Item -->
+<div class="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait of a student with glasses" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjLY0BvFcCTXCSR4BPQScfsGYWAyu5Ab4O4BlSXuksjy6zJspZWE3p-O70-7ouaLmvLQRtsh4Vv3t4rg0D4nDjm8k-WG2C0x3nprAjXOJ994ONiNtimcT_zcA1NtLaoK2lCsCLqOJ_scRoxvihSyI4CeOTDU7nr-jUS1h2kUPYaziLkgj9aLFr25_Za5wICzzgjaAcwZ_ocyunzRaed0_CYVa-maElKz9BgKj-LsDnzppGgSNgzDVUYsPZM-FyjKJDeB_gKmaZgCA"/>
+<div>
+<p class="font-semibold text-sm">Michael Chen</p>
+<p class="text-xs text-slate-500">ID: #CS-2024-12</p>
+</div>
+</div>
+<input class="rounded border-slate-300 text-primary focus:ring-primary h-5 w-5" type="checkbox"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Step 3: Behavior Tags -->
+<section>
+<div class="flex items-center gap-2 mb-4">
+<span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs font-bold">3</span>
+<h2 class="text-lg font-bold">Choose Behavior Tag</h2>
+</div>
+<div class="flex flex-wrap gap-2">
+<button class="px-4 py-2 rounded-full bg-primary text-white text-sm font-medium border border-primary">Academic Excellence</button>
+<button class="px-4 py-2 rounded-full bg-white text-slate-600 text-sm font-medium border border-slate-200 hover:border-primary">Leadership</button>
+<button class="px-4 py-2 rounded-full bg-white text-slate-600 text-sm font-medium border border-slate-200 hover:border-primary">Discipline</button>
+<button class="px-4 py-2 rounded-full bg-white text-slate-600 text-sm font-medium border border-slate-200 hover:border-primary">Improvement</button>
+<button class="px-4 py-2 rounded-full bg-white text-slate-600 text-sm font-medium border border-slate-200 hover:border-primary">Creativity</button>
+<button class="px-4 py-2 rounded-full bg-white text-slate-600 text-sm font-medium border border-slate-200 hover:border-primary">Participation</button>
+</div>
+</section>
+<!-- Step 4: Custom Note -->
+<section>
+<div class="flex items-center gap-2 mb-4">
+<span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white text-xs font-bold">4</span>
+<h2 class="text-lg font-bold">Optional Custom Note</h2>
+</div>
+<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+<textarea class="form-textarea w-full rounded-lg border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:border-primary focus:ring-primary text-sm" placeholder="Add specific details to personalize these anecdotes (e.g. 'excelled in the robotics project')..." rows="4"></textarea>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-4 z-50">
+<div class="max-w-2xl mx-auto flex flex-col gap-4">
+<button class="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 hover:bg-primary/90 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined">auto_awesome</span>
+                Generate Anecdotes (2 Selected)
+            </button>
+<footer class="flex justify-between items-center text-[10px] text-slate-400 font-medium px-2">
+<div class="flex gap-3">
+<span>SCHOOL_ID: <span class="text-slate-600">SCH-WEST-88</span></span>
+<span>SESSION: <span class="text-slate-600">2023-24</span></span>
+</div>
+<div>v2.4.1-STABLE</div>
+</footer>
+</div>
+</div>
+<!-- Bottom Navigation Component -->
+<div class="hidden">
+<!-- Reusing BottomNavBar structure for visual consistency elsewhere if needed -->
+<div class="flex gap-2 border-t border-slate-100 bg-white px-4 pb-3 pt-2">
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">home</span>
+<p class="text-[10px] font-medium">Home</p>
+</a>
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-primary" href="#">
+<span class="material-symbols-outlined">magic_button</span>
+<p class="text-[10px] font-medium">Generator</p>
+</a>
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">group</span>
+<p class="text-[10px] font-medium">Students</p>
+</a>
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-slate-400" href="#">
+<span class="material-symbols-outlined">settings</span>
+<p class="text-[10px] font-medium">Settings</p>
+</a>
+</div>
+</div>
+</body></html>

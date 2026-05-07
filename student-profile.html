@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="api.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<title>Student Profile</title>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    .pulse-red {
+        animation: pulse-red 2s infinite;
+    }
+    @keyframes pulse-red {
+        0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+  </style>
+  </head>
+<body class="bg-slate-50 font-display text-slate-900 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-white/5 sticky top-0 h-screen transition-all z-50">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="text-white flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-none">EduObserve</h1>
+                        <span class="text-[10px] text-indigo-200/50 font-bold uppercase tracking-widest mt-1">Learner Database</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 mt-4">
+                    <a href="school-admin.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">dashboard</span> Dashboard
+                    </a>
+                    <a href="manage-staff.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">supervisor_account</span> Staff
+                    </a>
+                    <a href="students.html" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">group</span> Students
+                    </a>
+                    <a href="phrase-library.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">auto_stories</span> Library
+                    </a>
+                    <a href="export-center.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">bar_chart</span> Reports
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/5">
+                <div class="flex items-center gap-3 px-2 py-2">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-200 flex items-center justify-center font-bold text-xs" id="sidebar-initials">AD</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white truncate" id="sidebar-user-name">Admin User</p>
+                        <p class="text-[9px] text-indigo-300/60 font-medium uppercase tracking-tighter">School Admin</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200 h-16 flex items-center px-6 justify-between">
+                <div class="lg:hidden flex items-center gap-4">
+                    <button class="p-2 -ml-2 text-slate-600">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <h2 class="font-bold text-sm">EduObserve</h2>
+                </div>
+
+                <div class="hidden lg:block">
+                    <nav class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                        <a href="students.html" class="hover:text-primary transition-colors">Students</a>
+                        <span class="material-symbols-outlined text-xs">chevron_right</span>
+                        <span class="text-slate-700">Student Profile</span>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">search</span>
+                    </button>
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors relative">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">notifications</span>
+                        <span class="absolute top-2 right-2 size-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 mx-1"></div>
+                    <div class="flex items-center gap-3 ml-2" id="header-profile-block">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs font-bold text-slate-900" id="headerUserName">Loading...</p>
+                            <p class="text-[10px] text-primary font-semibold uppercase tracking-tighter">Authorized Access</p>
+                        </div>
+                        <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold" id="headerAvatar">
+                            ?
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-8">
+                <div class="mb-8 bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="size-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600">
+                            <span class="material-symbols-outlined text-sm">assignment_ind</span>
+                        </div>
+                        <div>
+                            <span class="text-sm font-bold text-indigo-800">Student Analytics Active</span>
+                            <p class="text-[10px] text-indigo-600 font-medium">Individual progress tracking and observation logs</p>
+                        </div>
+                    </div>
+                    <div class="text-[10px] text-indigo-600 font-bold uppercase tracking-widest hidden sm:block">Learner Profile</div>
+                </div>
+<div class="max-w-4xl mx-auto w-full p-4 flex flex-col gap-6">
+    <!-- Breadcrumbs -->
+    <nav class="flex items-center gap-2 text-xs font-medium text-slate-500 mb-[-12px]">
+        <a href="students.html" class="hover:text-primary transition-colors">Students</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="text-slate-900 dark:text-slate-100">Student Profile</span>
+    </nav>
+
+<!-- Header Section (Top Card) -->
+<div class="bg-white dark:bg-slate-900 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+<div class="flex flex-col md:flex-row items-center gap-6">
+<div class="relative">
+<div id="student-avatar" class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-32 w-32 border-4 border-primary/10 flex items-center justify-center text-4xl font-bold text-primary bg-primary/10">AS</div>
+<div class="absolute bottom-1 right-1 bg-green-500 h-6 w-6 rounded-full border-4 border-white dark:border-slate-900"></div>
+</div>
+<div class="flex flex-col items-center md:items-start flex-1">
+<h1 class="text-2xl font-bold text-slate-900 dark:text-white" id="student-name">Arjun Sharma</h1>
+<p class="text-slate-500 dark:text-slate-400 font-medium" id="student-meta">Class 10-B • Roll No: 24</p>
+<div class="flex flex-wrap gap-2 mt-3 justify-center md:justify-start">
+<span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs font-semibold uppercase tracking-wider" id="student-house">House: Blue Jay</span>
+<span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-semibold uppercase tracking-wider" id="anecdote-badge">0 Total Anecdotes</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 w-full md:w-auto">
+<button id="add-observation-btn" class="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-white rounded-lg font-bold text-sm hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-sm">add_circle</span>
+                            Add Observation
+                        </button>
+<button id="download-report-btn" class="flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                            <span class="material-symbols-outlined text-sm">download</span>
+                            Download Report
+                        </button>
+</div>
+</div>
+<!-- Tag Summary Badges -->
+<div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 border-t border-slate-100 pt-6">
+<div class="bg-[#F0FDF4] p-3 rounded-lg flex flex-col items-center border border-[#DCFCE7]">
+<span class="material-symbols-outlined text-[#166534] mb-1">check_circle</span>
+<span class="text-[#166534] text-lg font-bold leading-none" id="count-positive">0</span>
+<span class="text-[#166534]/70 text-xs font-black uppercase tracking-tight">Positive</span>
+</div>
+<div class="bg-[#EFF6FF] p-3 rounded-lg flex flex-col items-center border border-[#DBEAFE]">
+<span class="material-symbols-outlined text-[#1E40AF] mb-1">remove_circle</span>
+<span class="text-[#1E40AF] text-lg font-bold leading-none" id="count-neutral">0</span>
+<span class="text-[#1E40AF]/70 text-xs font-black uppercase tracking-tight">Neutral</span>
+</div>
+<div class="bg-[#FFFBEB] p-3 rounded-lg flex flex-col items-center border border-[#FEF3C7]">
+<span class="material-symbols-outlined text-[#92400E] mb-1">priority_high</span>
+<span class="text-[#92400E] text-lg font-bold leading-none" id="count-warning">0</span>
+<span class="text-[#92400E]/70 text-xs font-black uppercase tracking-tight">Warning</span>
+</div>
+<div class="bg-[#FEF2F2] p-3 rounded-lg flex flex-col items-center border border-[#FEE2E2]">
+<span class="material-symbols-outlined text-[#991B1B] mb-1">warning</span>
+<span class="text-[#991B1B] text-lg font-bold leading-none" id="count-concern">0</span>
+<span class="text-[#991B1B]/70 text-[10px] font-black uppercase tracking-tight">Critical Alert / Concern</span>
+</div>
+</div>
+</div>
+<!-- Highlights Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-green-500">emoji_events</span>
+<h3 class="font-bold text-slate-900 dark:text-white">Top Strengths</h3>
+</div>
+<ul class="space-y-3" id="top-strengths">
+<li class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+<span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
+                            Consistent progress across terms
+                        </li>
+</ul>
+</div>
+<div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-amber-500">lightbulb_circle</span>
+<h3 class="font-bold text-slate-900 dark:text-white">Areas for Support</h3>
+</div>
+<ul class="space-y-3" id="areas-support">
+<li class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+<span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                            Individual attention in specific domains
+                        </li>
+</ul>
+</div>
+</div>
+<!-- Student Analytics Section -->
+<div class="bg-white dark:bg-slate-900 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white mb-6">Student Analytics</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Distribution Chart -->
+<div class="flex flex-col items-center">
+<p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Tag Distribution</p>
+<div class="relative size-32">
+<svg class="size-full" viewbox="0 0 36 36">
+<circle class="stroke-slate-100 dark:stroke-slate-800" cx="18" cy="18" fill="none" r="16" stroke-width="4"></circle>
+<circle class="stroke-green-500" cx="18" cy="18" fill="none" r="16" stroke-dasharray="66 100" stroke-dashoffset="0" stroke-width="4"></circle>
+<circle class="stroke-amber-500" cx="18" cy="18" fill="none" r="16" stroke-dasharray="10 100" stroke-dashoffset="-66" stroke-width="4"></circle>
+<circle class="stroke-slate-400" cx="18" cy="18" fill="none" r="16" stroke-dasharray="24 100" stroke-dashoffset="-76" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center flex-col">
+<span class="text-xl font-bold" id="total-count-center">0</span>
+<span class="text-[10px] uppercase">Total</span>
+</div>
+</div>
+</div>
+<!-- Mini Bar Chart -->
+<div class="flex flex-col">
+<p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Monthly Trend</p>
+<div class="flex items-end gap-2 h-32 w-full pt-2">
+<div class="flex-1 bg-primary/20 rounded-t-sm h-[30%]"></div>
+<div class="flex-1 bg-primary/40 rounded-t-sm h-[50%]"></div>
+<div class="flex-1 bg-primary/60 rounded-t-sm h-[85%]"></div>
+<div class="flex-1 bg-primary/30 rounded-t-sm h-[40%]"></div>
+<div class="flex-1 bg-primary rounded-t-sm h-[95%]"></div>
+<div class="flex-1 bg-primary/50 rounded-t-sm h-[60%]"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] text-slate-400 font-bold">
+<span>JAN</span><span>JUN</span>
+</div>
+</div>
+<!-- Frequency Indicator -->
+<div class="flex flex-col justify-center">
+<p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Concern Frequency</p>
+<div class="bg-amber-50 dark:bg-amber-900/10 rounded-lg p-4 border border-amber-100 dark:border-amber-900/30">
+<div class="flex items-center justify-between mb-2">
+<span class="text-sm font-semibold text-amber-800 dark:text-amber-400">Low Risk</span>
+<span class="material-symbols-outlined text-green-500 text-sm">trending_down</span>
+</div>
+<div class="w-full bg-amber-200 dark:bg-amber-800 h-2 rounded-full overflow-hidden">
+<div class="bg-amber-500 h-full w-[15%]"></div>
+</div>
+<p class="text-[10px] mt-2 text-slate-500 dark:text-slate-400 leading-tight">
+                                Concerns decreased by 12% compared to last semester.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+<!-- ── TALENT PROFILE SECTION ── -->
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden" id="talent-profile-section">
+    <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-yellow-500" style="font-variation-settings:'FILL' 1,'wght' 700">auto_awesome</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Talent Profile</h3>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-1 rounded-full">AI Powered</span>
+    </div>
+    <div id="talent-domains" class="p-5">
+        <p class="text-slate-400 text-sm text-center py-6">Loading talent data…</p>
+    </div>
+</div>
+
+<!-- ── BEHAVIORAL & SOCIAL GROWTH SECTION ── -->
+<div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden hidden" id="behavioral-growth-section">
+    <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-indigo-500">psychology</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Behavioral & Social Growth</h3>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2 py-1 rounded-full border border-indigo-200">Progress Tracker</span>
+    </div>
+    <div id="behavioral-domains" class="p-5">
+        <p class="text-slate-400 text-sm text-center py-6">Loading behavioral data…</p>
+    </div>
+</div>
+<!-- Observation History Section -->
+<div class="flex flex-col gap-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Observation History</h3>
+                <div class="flex flex-wrap gap-2">
+                    <div class="relative">
+                        <input type="date" id="filter-date" onchange="applyHistoryFilters()" class="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-primary w-32">
+                        <span class="absolute right-2 top-1.5 material-symbols-outlined text-xs text-slate-400 pointer-events-none">calendar_month</span>
+                    </div>
+                    <div class="relative">
+                        <select id="filter-category" onchange="applyHistoryFilters()" class="appearance-none px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-primary pr-8">
+                            <option value="">All Categories</option>
+                            <option value="Scholastic">Scholastic</option>
+                            <option value="Co-Scholastic">Co-Scholastic</option>
+                            <option value="Life Skills">Life Skills</option>
+                            <option value="Values">Values</option>
+                        </select>
+                        <span class="absolute right-2 top-1.5 material-symbols-outlined text-xs text-slate-400 pointer-events-none">category</span>
+                    </div>
+                    <div class="relative">
+                        <select id="filter-tone" onchange="applyHistoryFilters()" class="appearance-none px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium outline-none focus:ring-1 focus:ring-primary pr-8">
+                            <option value="">All Types</option>
+                            <option value="Positive">Positive</option>
+                            <option value="Neutral">Neutral</option>
+                            <option value="Concern">Concern</option>
+                            <option value="Critical Alert">🚨 Critical Alert</option>
+                        </select>
+                        <span class="absolute right-2 top-1.5 material-symbols-outlined text-xs text-slate-400 pointer-events-none">label</span>
+                    </div>
+                    <button onclick="resetHistoryFilters()" class="px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-primary transition-colors">Reset</button>
+                </div>
+</div>
+<div class="space-y-4" id="observation-history">
+<!-- Dynamically loaded -->
+<div class="py-10 text-center text-slate-400">Loading history...</div>
+</div>
+<div class="flex justify-center mt-4">
+<button class="text-primary font-bold text-sm hover:underline underline-offset-4">Load More Observations</button>
+</div>
+</div>
+<!-- Spacer for Bottom Nav -->
+<div class="h-20"></div>
+</div>
+            </main>
+        </div>
+    </div>
+</div>
+<script>
+    let allAnecdotes = [];
+    let urlParams;  // Hoisted to module scope to avoid scoping bugs in callbacks
+
+    async function init() {
+        urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('id');
+        
+        if (!studentId) {
+            alert('Student ID not found');
+            window.location.href = 'students.html';
+            return;
+        }
+
+        try {
+            // Load Student Data
+            const student = await ApiService.getStudentById(studentId);
+            if (!student) {
+                alert('Student not found');
+                window.location.href = 'students.html';
+                return;
+            }
+
+            // Safely set student info (guard against missing elements)
+            const nameEl = document.getElementById('student-name');
+            const metaEl = document.getElementById('student-meta');
+            const houseEl = document.getElementById('student-house');
+            const avatarEl = document.getElementById('student-avatar');
+
+            if (nameEl) nameEl.textContent = `${student.first_name} ${student.last_name}`;
+            if (metaEl) metaEl.textContent = `Class ${student.grade || student.class?.name || ''} • Roll No: ${student.roll_no || 'NA'}`;
+            if (houseEl) houseEl.textContent = `House: ${student.house || 'NA'}`;
+
+            const initials = `${student.first_name?.[0] || ''}${student.last_name?.[0] || ''}`.toUpperCase();
+            if (avatarEl) avatarEl.textContent = initials;
+
+            // === Get Session FIRST so school_id is available for RLS ===
+            const user = await ApiService.getSession();
+            let userSchoolId = null;
+            if (user) {
+                userSchoolId = user.school_id || null;
+                const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                const initials2 = user.first_name[0] + (user.last_name ? user.last_name[0] : '');
+                const nameEl = document.getElementById('headerUserName');
+                const sidebarNameEl = document.getElementById('sidebar-user-name');
+                const avatarEl = document.getElementById('headerAvatar');
+                const sidebarInitials = document.getElementById('sidebar-initials');
+                if (nameEl) nameEl.textContent = fullName;
+                if (sidebarNameEl) sidebarNameEl.textContent = fullName;
+                if (avatarEl) avatarEl.textContent = initials2.toUpperCase();
+                if (sidebarInitials) sidebarInitials.textContent = initials2.toUpperCase();
+            }
+
+            // Load Observations — pass school_id to satisfy anecdotes RLS policy
+            const { data: dbAnecdotes } = await ApiService.getAnecdotes({ 
+                student_id: studentId,
+                school_id: userSchoolId || student.school_id || undefined
+            });
+            allAnecdotes = dbAnecdotes || [];
+            
+            // Link buttons
+            const addBtn = document.getElementById('add-observation-btn');
+            if (addBtn) {
+                const className = student.grade || student.class?.name || '';
+                const section = student.section || '';
+                addBtn.onclick = () => {
+                    window.location.href = `new-observation.html?studentId=${studentId}&classId=${className}&sectionId=${section}`;
+                };
+            }
+
+            const downloadBtn = document.getElementById('download-report-btn');
+            if (downloadBtn) {
+                downloadBtn.onclick = () => downloadStudentReport(student, allAnecdotes);
+            }
+
+            // Set up Category filter options from data
+            const categories = [...new Set(allAnecdotes.map(a => a.category?.split(' - ')[0] || 'General'))];
+            const catSelect = document.getElementById('filter-category');
+            if (catSelect) {
+                catSelect.innerHTML = '<option value="">All Categories</option>' + 
+                    categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+
+            // Initial Render
+            applyHistoryFilters();
+            await loadTalentProfile(studentId);
+
+            // Global Navigation
+            ApiService.initGlobalNavigation();
+            
+            if (user && user.school_id) {
+                subscribeToStudentAlerts(studentId, user.school_id);
+            }
+            
+        } catch (error) {
+            console.error('Failed to initialize profile:', error);
+        }
+    }
+
+    async function applyHistoryFilters() {
+        const dateVal = document.getElementById('filter-date').value;
+        const catVal = document.getElementById('filter-category').value;
+        const toneVal = document.getElementById('filter-tone').value;
+
+        const filtered = allAnecdotes.filter(a => {
+            const dateMatch = !dateVal || a.created_at.startsWith(dateVal);
+            const catMatch = !catVal || (a.category && a.category.includes(catVal));
+            
+            let toneMatch = true;
+            if (toneVal) {
+                const tone = (a.tone || 'Neutral');
+                const toneLower = tone.toLowerCase();
+                const isPositive = toneLower === 'encouraging' || toneLower === 'formal' || toneLower === 'cbse compliant' || toneLower === 'positive';
+                const isNeutral = toneLower === 'neutral' || toneLower === 'constructive';
+                const isCritical = toneLower === 'critical alert';
+                const isConcern = toneLower === 'concern' || isCritical;
+
+                if (toneVal === 'Positive') toneMatch = isPositive;
+                else if (toneVal === 'Neutral') toneMatch = isNeutral;
+                else if (toneVal === 'Concern') toneMatch = isConcern;
+                else if (toneVal === 'Critical Alert') toneMatch = isCritical;
+            }
+
+            return dateMatch && catMatch && toneMatch;
+        });
+
+        renderHistory(filtered);
+        await updateStats(urlParams.get('id'));
+    }
+
+    function resetHistoryFilters() {
+        document.getElementById('filter-date').value = '';
+        document.getElementById('filter-category').value = '';
+        document.getElementById('filter-tone').value = '';
+        applyHistoryFilters();
+    }
+
+    async function updateStats(studentId) {
+        const stats = await ApiService.getSentimentAggregates({ student_id: studentId });
+
+        document.getElementById('count-positive').textContent = stats.Positive;
+        document.getElementById('count-neutral').textContent = stats.Neutral;
+        document.getElementById('count-warning').textContent = stats.Warning;
+        document.getElementById('count-concern').textContent = stats.Concern;
+        
+        document.getElementById('anecdote-badge').textContent = `${allAnecdotes.length} Total Anecdotes`;
+        document.getElementById('total-count-center').textContent = allAnecdotes.length;
+
+        // Dynamic Tag Distribution Calculation
+        const total = allAnecdotes.length;
+        if (total > 0) {
+            const pPositive = (stats.Positive / total) * 100;
+            const pConcern = (stats.Concern / total) * 100;
+            const pWarning = (stats.Warning / total) * 100;
+            const pNeutral = (stats.Neutral / total) * 100;
+
+            const circles = document.querySelectorAll('.size-full circle:not(:first-child)');
+            if (circles.length === 3) {
+                // Update Green (Positive)
+                circles[0].setAttribute('stroke-dasharray', `${pPositive} 100`);
+                circles[0].setAttribute('stroke-dashoffset', '0');
+
+                // Update Red/Concern
+                circles[1].setAttribute('stroke', '#f43f5e'); // rose-500
+                circles[1].setAttribute('stroke-dasharray', `${pConcern} 100`);
+                circles[1].setAttribute('stroke-dashoffset', `-${pPositive}`);
+
+                // Update Amber/Warning (Note: Chart visually only supports 3 distinct slices natively.
+                // We map Warnings/Neutrals into the remaining slice/base, or adjust the DOM slightly.)
+                circles[2].setAttribute('stroke-dasharray', `${pWarning + pNeutral} 100`);
+                circles[2].setAttribute('stroke-dashoffset', `-${pPositive + pConcern}`);
+            }
+        } else {
+             const circles = document.querySelectorAll('.size-full circle:not(:first-child)');
+             if (circles.length === 3) {
+                 circles[0].setAttribute('stroke-dasharray', `0 100`);
+                 circles[1].setAttribute('stroke-dasharray', `0 100`);
+                 circles[2].setAttribute('stroke-dasharray', `0 100`);
+             }
+        }
+
+        // Dynamic Concern Frequency Indicator
+        const concernFreqContainer = document.querySelector('.bg-amber-50');
+        if (concernFreqContainer) {
+            const riskRatio = total > 0 ? (stats.Concern + stats.Warning) / total : 0;
+            const titleEl = concernFreqContainer.querySelector('.text-sm.font-semibold');
+            const bars = concernFreqContainer.querySelectorAll('.h-full');
+            const descEl = concernFreqContainer.querySelector('.text-\\[10px\\].mt-2');
+            const parentWrap = concernFreqContainer;
+
+            if (riskRatio > 0.3) {
+                if (titleEl) titleEl.textContent = 'High Risk';
+                if (titleEl) titleEl.className = 'text-sm font-semibold text-rose-800 dark:text-rose-400';
+                parentWrap.className = 'bg-rose-50 dark:bg-rose-900/10 rounded-lg p-4 border border-rose-100 dark:border-rose-900/30';
+                if (bars.length) bars[0].className = 'bg-rose-500 h-full w-[70%]';
+                if (descEl) descEl.textContent = `High frequency of concerns noted (${Math.round(riskRatio*100)}% of observations). Immediate support required.`;
+            } else if (riskRatio > 0) {
+                if (titleEl) titleEl.textContent = 'Moderate Risk';
+                if (titleEl) titleEl.className = 'text-sm font-semibold text-amber-800 dark:text-amber-400';
+                parentWrap.className = 'bg-amber-50 dark:bg-amber-900/10 rounded-lg p-4 border border-amber-100 dark:border-amber-900/30';
+                if (bars.length) bars[0].className = 'bg-amber-500 h-full w-[35%]';
+                if (descEl) descEl.textContent = `Occasional behavioral warnings (${Math.round(riskRatio*100)}% of observations). Monitoring advised.`;
+            } else {
+                if (titleEl) titleEl.textContent = 'Low Risk';
+                if (titleEl) titleEl.className = 'text-sm font-semibold text-emerald-800 dark:text-emerald-400';
+                parentWrap.className = 'bg-emerald-50 dark:bg-emerald-900/10 rounded-lg p-4 border border-emerald-100 dark:border-emerald-900/30';
+                if (bars.length) bars[0].className = 'bg-emerald-500 h-full w-[10%]';
+                if (descEl) descEl.textContent = 'Minimal concerns recorded. Student exhibits consistent positive behavior.';
+            }
+        }
+
+
+        // Update Strengths/Support from filtered set
+        const strengthsList = document.getElementById('top-strengths');
+        const supportList = document.getElementById('areas-support');
+        
+        // RULE A: STRENGTHS mapped rigidly by POSITIVE BUCKET
+        const strengths = allAnecdotes
+            .filter(a => ApiService.getBucket(a) === 'positive')
+            .map(a => `<span class="h-1.5 w-1.5 rounded-full bg-green-500"></span> ${a.strength || a.behavior || a.domain_tag}`)
+            .slice(0, 3);
+
+        // RULE B: AREAS FOR SUPPORT mapped rigidly by NEGATIVE BUCKET
+        const support = allAnecdotes
+            .filter(a => ApiService.getBucket(a) === 'negative')
+            .map(a => {
+                const isCritical = (a.tone && a.tone.toLowerCase() === 'critical alert') || (a.evaluation && a.evaluation.toLowerCase() === 'critical alert');
+                const bulletHtml = isCritical ? 
+                    `<span class="text-rose-500 text-[10px]">🚨</span>` : 
+                    `<span class="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0"></span>`;
+                return `<div class="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-400">
+                    <div class="mt-1">${bulletHtml}</div>
+                    <div>
+                         <span class="font-bold text-slate-700">${isCritical ? 'Critical: ' : ''}${a.behavior || a.domain_tag}</span>
+                         <p class="text-[10px] text-slate-400 leading-tight mt-0.5">${a.suggestion || a.next_step || 'Support required'}</p>
+                    </div>
+                </div>`;
+            })
+            .slice(0, 3);
+
+        strengthsList.innerHTML = strengths.length > 0 ? strengths.map(s => `
+            <li class="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+                ${s}
+            </li>
+        `).join('') : '<li class="text-xs text-slate-400 italic">No strengths noted</li>';
+        
+        supportList.innerHTML = support.length > 0 ? support.map(s => `
+            <li>
+                ${s}
+            </li>
+        `).join('') : '<li class="text-xs text-slate-400 italic">No support areas noted</li>';
+    }
+
+    function renderHistory(anecdotes) {
+        const historyContainer = document.getElementById('observation-history');
+        if (anecdotes.length === 0) {
+            historyContainer.innerHTML = '<div class="py-10 text-center text-slate-400">No observations match these filters.</div>';
+            return;
+        }
+
+        historyContainer.innerHTML = anecdotes.map(a => {
+            const date = new Date(a.created_at);
+            const month = date.toLocaleString('default', { month: 'short' });
+            const day = date.getDate();
+            const tone = (a.tone || 'Neutral').toLowerCase();
+            const isCritical = tone === 'critical alert';
+            const isConcern = isCritical || tone === 'concern';
+            const tagClass = (tone === 'positive' || tone === 'encouraging' || tone === 'formal' || tone === 'cbse compliant')
+                ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                : (tone === 'neutral' || tone === 'constructive')
+                ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
+                : (tone === 'warning')
+                ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
+                : isCritical
+                ? 'bg-rose-500 text-white shadow-sm'
+                : 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400';
+
+            const cardClasses = isCritical
+                ? 'border-rose-300 dark:border-rose-800 ring-1 ring-rose-200 dark:ring-rose-900 pulse-red'
+                : isConcern
+                ? 'border-amber-200 dark:border-amber-900'
+                : 'border-slate-200 dark:border-slate-800';
+
+            const criticalBanner = isCritical ? `
+                <div class="flex items-center gap-1.5 bg-rose-50 dark:bg-rose-900/30 border-b border-rose-100 dark:border-rose-800 px-5 py-2 -mx-5 -mt-5 mb-4 rounded-t-xl">
+                    <span class="material-symbols-outlined text-rose-500 text-sm">priority_high</span>
+                    <span class="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-widest">Critical Alert — Requires Immediate Attention</span>
+                </div>` : '';
+
+            const behaviorChip = a.behavior ? `<span class="inline-block bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-[9px] font-bold px-2 py-0.5 rounded-full">${a.behavior}</span>` : '';
+            const evalBadge = a.evaluation ? `<span class="inline-block ${a.evaluation === 'Strength' ? 'bg-emerald-100 text-emerald-700' : a.evaluation === 'Needs Support' ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'} text-[9px] font-bold px-2 py-0.5 rounded-full">${a.evaluation}</span>` : '';
+            const contextChip = a.context ? `<span class="inline-block bg-indigo-50 dark:bg-indigo-900/20 text-indigo-500 text-[9px] font-bold px-2 py-0.5 rounded-full">${a.context}</span>` : '';
+
+            return `
+                <div class="bg-white dark:bg-slate-900 rounded-xl p-5 border ${cardClasses} group">
+                    ${criticalBanner}
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex gap-3">
+                            <div class="flex flex-col items-center min-w-[32px]">
+                                <span class="text-xs font-bold text-slate-400 uppercase">${month}</span>
+                                <span class="text-lg font-bold text-slate-900 dark:text-white leading-none">${day}</span>
+                            </div>
+                            <div class="h-10 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 dark:text-white">${a.domain_tag || a.category || 'Observation'}</h4>
+                                <div class="mt-1">
+                                    ${ApiService.renderUserIdentityBlock(a.teacher_name || 'Teacher', (a.teacher_name || 'T').substring(0, 2).toUpperCase(), a.teacher_id, 'staff')}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 ${tagClass} text-[10px] font-bold rounded-full uppercase">${a.tone || 'Neutral'}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-3">
+                        ${a.ai_text || a.content || a.narrative || a.behavior || 'No description provided.'}
+                    </p>
+                    <div class="flex flex-wrap gap-1 mt-2">
+                        ${behaviorChip}${contextChip}${evalBadge}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    function downloadStudentReport(student, anecdotes) {
+        if (!anecdotes || anecdotes.length === 0) {
+            alert('No observations to export.');
+            return;
+        }
+
+        let html = `<html><head><title>${student.first_name} ${student.last_name} - Report</title><style>
+            body { font-family: 'Inter', sans-serif; color: #1e293b; padding: 40px; line-height: 1.6; }
+            .header { border-bottom: 2px solid #2617cf; padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .student-info h1 { margin: 0; color: #1e293b; font-size: 28px; }
+            .student-info p { margin: 5px 0 0; color: #64748b; font-size: 14px; }
+            .report-meta { text-align: right; }
+            .report-meta p { margin: 0; font-size: 12px; color: #94a3b8; font-weight: bold; text-transform: uppercase; }
+            .observation-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; page-break-inside: avoid; }
+            .obs-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+            .obs-title { font-weight: bold; color: #1e293b; font-size: 16px; }
+            .obs-tone { font-size: 10px; font-weight: bold; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+            .tone-positive { background: #ecfdf5; color: #059669; }
+            .tone-neutral { background: #f8fafc; color: #64748b; }
+            .tone-concern { background: #fffcf0; color: #b45309; }
+            .obs-content { font-style: italic; color: #475569; margin: 15px 0; border-left: 3px solid #e2e8f0; padding-left: 15px; }
+            .obs-footer { font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between; border-top: 1px solid #f1f5f9; pt: 10px; }
+        </style></head><body>
+            <div class="header">
+                <div class="student-info">
+                    <h1>${student.first_name} ${student.last_name}</h1>
+                    <p>Class ${student.grade || ''} | Roll No: ${student.roll_no || 'NA'} | House: ${student.house || 'NA'}</p>
+                </div>
+                <div class="report-meta">
+                    <p>Observation Report</p>
+                    <p style="color: #1e293b; font-size: 14px;">${new Date().toLocaleDateString()}</p>
+                </div>
+            </div>
+        `;
+
+        anecdotes.forEach(a => {
+            const tone = (a.tone || 'Neutral').toLowerCase();
+            const toneClass = (tone === 'encouraging' || tone === 'formal') ? 'tone-positive' : (tone === 'neutral' ? 'tone-neutral' : 'tone-concern');
+            html += `
+                <div class="observation-card">
+                    <div class="obs-header">
+                        <span class="obs-title">${a.category || 'Observation'}</span>
+                        <span class="obs-tone ${toneClass}">${a.tone || 'Neutral'}</span>
+                    </div>
+                    <div class="obs-content">${a.ai_text || a.content || a.narrative || a.behavior || 'No content provided.'}</div>
+                    <div class="obs-footer">
+                        <span>By ${a.teacher_name || 'Teacher'}</span>
+                        <span>${new Date(a.created_at).toLocaleDateString()}</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `</body></html>`;
+
+        const win = window.open('', '_blank');
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => { win.print(); }, 500);
+    }
+
+    async function loadTalentProfile(studentId) {
+        const talentContainer = document.getElementById('talent-domains');
+        const behaviorContainer = document.getElementById('behavioral-domains');
+        const behaviorSection = document.getElementById('behavioral-growth-section');
+
+        try {
+            const { data: rawTalents } = await ApiService.getTalentProfile(studentId);
+            if (!rawTalents || rawTalents.length === 0) {
+                talentContainer.innerHTML = `
+                <div class="text-center py-8">
+                    <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">emoji_events</span>
+                    <p class="text-slate-400 text-sm font-medium">No talent profile data yet.</p>
+                    <p class="text-slate-300 text-xs mt-1">Save observations with Evaluation = "Strength" to build this profile.</p>
+                </div>`;
+                return;
+            }
+
+            // Phase 21: structural re-categorization
+            // Filter between traditional talents vs Behavioral support needs
+            const behavioralTags = ['Interpersonal Conflict', 'Discipline'];
+            
+            const talentData = rawTalents.filter(t => !behavioralTags.includes(t.domain_tag) && !behavioralTags.includes(t.area));
+            const behaviorData = rawTalents.filter(t => behavioralTags.includes(t.domain_tag) || behavioralTags.includes(t.area));
+
+            // Render Talent
+            if (talentData.length > 0) {
+                talentContainer.innerHTML = renderTalentProfile(talentData);
+            } else {
+                talentContainer.innerHTML = '<p class="text-slate-400 text-xs text-center py-4">No core talent indicators yet.</p>';
+            }
+
+            // Render Behaviors
+            if (behaviorData.length > 0) {
+                behaviorSection.classList.remove('hidden');
+                behaviorContainer.innerHTML = renderBehavioralGrowth(behaviorData);
+            }
+
+        } catch (e) {
+            console.warn('getTalentProfile failed:', e);
+            talentContainer.innerHTML = '<p class="text-slate-400 text-xs text-center py-4">Talent data unavailable.</p>';
+        }
+    }
+
+    function renderBehavioralGrowth(behaviors) {
+        return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${behaviors.map(b => {
+                // Semantic Professionalism
+                const displayName = (b.domain_tag === 'Interpersonal Conflict' || b.domain_tag === 'Fighting') 
+                    ? 'Conflict Resolution Skills' 
+                    : b.domain_tag;
+                
+                // Progress Tracker Logic
+                const concerns = parseInt(b.needs_support_count || 0);
+                const strengths = parseInt(b.strength_count || 0);
+                
+                let statusLabel, statusColor, statusIcon;
+                
+                if (concerns > 0 && strengths === 0) {
+                    statusLabel = 'Support Required';
+                    statusColor = 'text-rose-600 bg-rose-50 border-rose-200';
+                    statusIcon = 'warning';
+                } else if (concerns > 0 && strengths > 0) {
+                    statusLabel = 'Improving';
+                    statusColor = 'text-amber-700 bg-amber-50 border-amber-200';
+                    statusIcon = 'trending_up';
+                } else if (concerns === 0 && strengths > 0) {
+                    statusLabel = 'Proficient';
+                    statusColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+                    statusIcon = 'check_circle';
+                } else {
+                    statusLabel = 'Monitoring';
+                    statusColor = 'text-slate-600 bg-slate-50 border-slate-200';
+                    statusIcon = 'visibility';
+                }
+
+                return `
+                <div class="relative bg-white border border-slate-200 p-4 rounded-xl shadow-sm hover:border-indigo-200 transition-colors">
+                    <div class="flex items-start justify-between mb-2">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">${b.area || 'Behavioral Domain'}</p>
+                            <h4 class="text-sm font-bold text-slate-800">${displayName}</h4>
+                        </div>
+                        <div class="flex items-center gap-1 border px-2 py-1 rounded-md text-[10px] font-bold uppercase ${statusColor}">
+                            <span class="material-symbols-outlined text-[14px]">${statusIcon}</span>
+                            ${statusLabel}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex gap-4 text-xs font-semibold">
+                        <div class="flex items-center gap-1 text-slate-500">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            ${strengths} Positive
+                        </div>
+                        <div class="flex items-center gap-1 text-slate-500">
+                            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                            ${concerns} Concerns
+                        </div>
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>`;
+    }
+
+    function renderTalentProfile(talents) {
+        const domainColors = {
+            'Leadership': 'from-violet-500 to-purple-600',
+            'Collaboration': 'from-blue-500 to-indigo-600',
+            'Empathy': 'from-rose-400 to-pink-600',
+            'Art Education': 'from-orange-400 to-amber-500',
+            'Physical & Health Education': 'from-emerald-500 to-teal-600',
+            'Music': 'from-fuchsia-500 to-purple-600',
+            'Discipline': 'from-sky-500 to-blue-600',
+        };
+        const getStars = (t) => {
+            // Stars should only be awarded for POSITIVE BUCKET entries (Strength/Progress)
+            // Note: strength_count in the talent record should already be filtered 
+            // but we add a safety check or just use the count if it's strictly positive.
+            const count = parseInt(t.strength_count || 0); 
+            if (count >= 5) return 5;
+            if (count >= 3) return 4;
+            if (count >= 2) return 3;
+            if (count >= 1) return 2;
+            return 0; // Baseline 0 stars if no positive entries
+        };
+        const renderStars = (count) => {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                html += `<span class="material-symbols-outlined text-base ${i <= count ? 'text-yellow-300' : 'text-white/30'}" style="font-variation-settings:'FILL' 1,'wght' 700">star</span>`;
+            }
+            return html;
+        };
+        return `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            ${talents.map(t => {
+                const stars = getStars(t);
+                const gradient = domainColors[t.domain_tag] || 'from-primary to-indigo-600';
+                const isNonAcademic = !['Language-I', 'Language-II', 'Mathematics', 'Science', 'Social Science'].includes(t.domain_tag);
+                const badge = (isNonAcademic && t.strength_count >= 3) ? `<span class="absolute top-2 right-2 text-[8px] font-bold bg-white text-primary px-1.5 py-0.5 rounded-full shadow-sm">TALENT ⭐</span>` : '';
+                return `
+                <div class="relative bg-gradient-to-br ${gradient} p-4 rounded-xl text-white shadow-sm">
+                    ${badge}
+                    <p class="text-[11px] font-bold uppercase tracking-wider opacity-80 mb-1">${t.area || 'Domain'}</p>
+                    <p class="text-sm font-bold leading-tight mb-2">${t.domain_tag}</p>
+                    <div class="flex gap-0.5 mb-2">${renderStars(stars)}</div>
+                    <div class="flex gap-2 text-[10px] opacity-80">
+                        <span>💪 ${t.strength_count || 0} Strength</span>
+                        <span>📈 ${t.progressing_count || 0} Progress</span>
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>`;
+    }
+
+    function subscribeToStudentAlerts(studentId, schoolId) {
+        ApiService.subscribeToRedFlags(schoolId, (payload) => {
+            if (payload.student_id === studentId) {
+                // 1. Manually update counter for instant feedback
+                const concernCountEl = document.getElementById('count-concern');
+                if (concernCountEl) {
+                    const current = parseInt(concernCountEl.textContent || '0');
+                    concernCountEl.textContent = current + 1;
+                    
+                    const card = concernCountEl.parentElement;
+                    if (card) {
+                        card.classList.add('pulse-red');
+                        setTimeout(() => card.classList.remove('pulse-red'), 3000);
+                    }
+                }
+                
+                // 2. Refresh the whole profile to ensure data consistency
+                initProfile();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body></html>

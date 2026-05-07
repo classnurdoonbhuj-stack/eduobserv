@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2617cf",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#121121",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <title>School Admin Dashboard</title>
+    <style>
+        :root {
+            --primary-glow: rgba(38, 23, 207, 0.15);
+            --stage-bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: var(--stage-bg);
+            color: #1e293b;
+        }
+
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            border-radius: 16px;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400;
+            line-height: 1;
+            vertical-align: middle;
+            display: inline-flex;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 font-display text-slate-900 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden lg:flex w-64 flex-col border-r border-white/5 sticky top-0 h-screen transition-all z-50">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="text-white flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 class="text-white font-bold text-lg leading-none">EduObserve</h1>
+                        <span class="text-[10px] text-indigo-200/50 font-bold uppercase tracking-widest mt-1">Admin Panel</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 mt-4">
+                    <a href="school-admin.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">dashboard</span> Dashboard
+                    </a>
+                    <a href="manage-staff.html" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">supervisor_account</span> Staff
+                    </a>
+                    <a href="students.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">group</span> Students
+                    </a>
+                    <a href="phrase-library.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">auto_stories</span> Library
+                    </a>
+                    <a href="export-center.html" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <span class="material-symbols-outlined">bar_chart</span> Reports
+                    </a>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 border-t border-white/5">
+                <div class="flex items-center gap-3 px-2 py-2" id="sidebar-profile-link">
+                    <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-200 flex items-center justify-center font-bold text-xs" id="sidebar-initials">AD</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-bold text-white truncate" id="sidebar-user-name">Admin User</p>
+                        <p class="text-[9px] text-indigo-300/60 font-medium uppercase tracking-tighter">School Admin</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Header -->
+            <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-slate-200 h-16 flex items-center px-6 justify-between">
+                <div class="lg:hidden flex items-center gap-4">
+                    <button class="p-2 -ml-2 text-slate-600">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                    <h2 class="font-bold text-sm">EduObserve</h2>
+                </div>
+
+                <div class="hidden lg:block">
+                    <h2 class="text-sm font-bold text-slate-700" id="schoolName">Loading School...</h2>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">search</span>
+                    </button>
+                    <button class="size-9 flex items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors relative">
+                        <span class="material-symbols-outlined text-slate-500 text-lg">notifications</span>
+                        <span class="absolute top-2 right-2 size-2 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 mx-1"></div>
+                    <div class="flex items-center gap-3 ml-2" id="header-profile-block">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-xs font-bold text-slate-900" id="headerUserName">Loading...</p>
+                            <p class="text-[10px] text-primary font-semibold uppercase tracking-tighter">Principal / Admin</p>
+                        </div>
+                        <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white font-bold" id="headerAvatar">
+                            ?
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto p-8">
+                <div class="mb-8 bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="size-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                            <span class="material-symbols-outlined text-sm">verified_user</span>
+                        </div>
+                        <div>
+                            <span class="text-sm font-bold text-emerald-800">Secure Admin Session Active</span>
+                            <p class="text-[10px] text-emerald-600 font-medium">Managing staff identities and access control</p>
+                        </div>
+                    </div>
+                    <div class="text-[10px] text-emerald-600 font-bold uppercase tracking-widest hidden sm:block">End-to-End Encrypted</div>
+                </div>
+            <!-- Header Section -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Staff Directory</h2>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage teachers, their classes, and
+                        system access.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="school-admin.html"
+                        class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span>
+                        Back to Dashboard
+                    </a>
+                    <button onclick="document.getElementById('addTeacherModal').classList.remove('hidden')"
+                        class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all">
+                        <span class="material-symbols-outlined text-sm">person_add</span>
+                        Add Teacher
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div
+                class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 flex items-center justify-between">
+                <div class="relative w-full max-w-md">
+                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400">search</span>
+                    <input type="text" id="searchInput" placeholder="Search by name or Teacher ID..."
+                        class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-slate-900 dark:text-white placeholder:text-slate-400 transition-all">
+                </div>
+                <button
+                    class="flex items-center gap-2 text-slate-500 hover:text-primary transition-colors text-sm font-medium px-2">
+                    <span class="material-symbols-outlined text-sm">filter_list</span>
+                    Filter
+                </button>
+            </div>
+
+            <!-- Staff Table -->
+            <div
+                class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700">
+                                <th
+                                    class="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    Staff Member</th>
+                                <th
+                                    class="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    Assigned Classes</th>
+                                <th
+                                    class="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    Last Active</th>
+                                <th
+                                    class="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                    Status</th>
+                                <th
+                                    class="p-4 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">
+                                    Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                            <tr>
+                                <td colspan="5" class="p-8 text-center text-slate-500">
+                                    <span
+                                        class="material-symbols-outlined animate-spin text-3xl mb-2 text-primary">autorenew</span>
+                                    <p>Loading staff directory...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Teacher Modal (Slide-over) -->
+            <div id="addTeacherModal"
+                class="hidden fixed inset-0 z-[100] flex bg-slate-900/20 dark:bg-slate-900/60 backdrop-blur-sm transition-opacity">
+                <!-- Overlay -->
+                <div class="absolute inset-0"
+                    onclick="document.getElementById('addTeacherModal').classList.add('hidden')"></div>
+
+                <!-- Slide-over panel -->
+                <div
+                    class="ml-auto w-full max-w-md h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col transform transition-transform border-l border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800">
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">person_add</span>
+                            Add New Teacher
+                        </h2>
+                        <button onclick="document.getElementById('addTeacherModal').classList.add('hidden')"
+                            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <form id="addTeacherForm" class="space-y-5">
+                            <div id="addTeacherError"
+                                class="hidden text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">First
+                                        Name</label>
+                                    <input type="text" id="tFirstName" required
+                                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Last
+                                        Name</label>
+                                    <input type="text" id="tLastName" required
+                                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Email
+                                    Address</label>
+                                <input type="email" id="tEmail" required
+                                    class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Role
+                                    Level</label>
+                                <select id="tRole"
+                                    class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm appearance-none cursor-pointer">
+                                    <option value="Teacher" selected>Teacher</option>
+                                    <option value="School Admin">School Admin</option>
+                                </select>
+                            </div>
+
+                            <div class="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800">
+                                <p class="text-[10px] text-slate-500 mb-4">* The teacher will be added to <span id="addTeacherTargetSchool">this school</span>. A temporary password will be generated automatically.</p>
+                                <div class="flex gap-3">
+                                    <button type="button"
+                                        onclick="document.getElementById('addTeacherModal').classList.add('hidden')"
+                                        class="flex-1 py-3 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+                                    <button type="submit"
+                                        class="flex-1 py-3 px-4 bg-primary text-white rounded-lg text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all flex justify-center items-center gap-2">
+                                        <span class="material-symbols-outlined text-sm">save</span>
+                                        Save Staff
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Teacher Modal (Slide-over) -->
+            <div id="editTeacherModal"
+                class="hidden fixed inset-0 z-[100] flex bg-slate-900/20 dark:bg-slate-900/60 backdrop-blur-sm transition-opacity">
+                <!-- Overlay -->
+                <div class="absolute inset-0"
+                    onclick="document.getElementById('editTeacherModal').classList.add('hidden')"></div>
+
+                <!-- Slide-over panel -->
+                <div
+                    class="ml-auto w-full max-w-md h-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col transform transition-transform border-l border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-800">
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">edit</span>
+                            Edit Staff Profile
+                        </h2>
+                        <button onclick="document.getElementById('editTeacherModal').classList.add('hidden')"
+                            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <form id="editTeacherForm" class="space-y-5">
+                            <div id="editTeacherError"
+                                class="hidden text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100">
+                            </div>
+                            <input type="hidden" id="eTeacherId">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">First
+                                        Name</label>
+                                    <input type="text" id="eFirstName" required
+                                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Last
+                                        Name</label>
+                                    <input type="text" id="eLastName" required
+                                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Email
+                                    Address</label>
+                                <input type="email" id="eEmail" required
+                                    class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm">
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Role
+                                    Level</label>
+                                <select id="eRole"
+                                    class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm appearance-none cursor-pointer">
+                                    <option value="Teacher">Teacher</option>
+                                    <option value="School Admin">School Admin</option>
+                                </select>
+                            </div>
+
+                            <div class="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800">
+                                <div class="flex gap-3">
+                                    <button type="button"
+                                        onclick="document.getElementById('editTeacherModal').classList.add('hidden')"
+                                        class="flex-1 py-3 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Cancel</button>
+                                    <button type="submit"
+                                        class="flex-1 py-3 px-4 bg-primary text-white rounded-lg text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all flex justify-center items-center gap-2">
+                                        <span class="material-symbols-outlined text-sm">save</span>
+                                        Update Staff
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        async function initApp() {
+            try {
+                if (!ApiService.getToken()) {
+                    // Auto-login for demo purposes
+                    await ApiService.login('skinner@evergreen.edu', 'password');
+                }
+
+                const me = await ApiService.requireRole(['school_admin', 'principal', 'super_admin']);
+                if (!me) return;
+
+                // Populate User info
+                if (me) {
+                    const fullName = `${me.first_name} ${me.last_name || ''}`.trim();
+                    const initials = me.first_name[0] + (me.last_name ? me.last_name[0] : '');
+
+                    const nameEl = document.getElementById('headerUserName');
+                    const sidebarNameEl = document.getElementById('sidebar-user-name');
+                    const avatarEl = document.getElementById('headerAvatar');
+                    const sidebarInitials = document.getElementById('sidebar-initials');
+
+                    if (nameEl) nameEl.textContent = fullName;
+                    if (sidebarNameEl) sidebarNameEl.textContent = fullName;
+                    if (avatarEl) avatarEl.textContent = initials.toUpperCase();
+                    if (sidebarInitials) sidebarInitials.textContent = initials.toUpperCase();
+
+                    if (me.school) {
+                        const schoolNameEl = document.getElementById("schoolName");
+                        if (schoolNameEl) schoolNameEl.textContent = me.school.name;
+                        const targetSchoolEl = document.getElementById("addTeacherTargetSchool");
+                        if (targetSchoolEl) targetSchoolEl.textContent = me.school.name;
+                    }
+                }
+
+                // Fetch Staff
+                await loadStaff();
+
+                // Enable Real-time listener
+                ApiService.subscribeToStaff((payload) => {
+                    console.log('Real-time staff update:', payload);
+                    loadStaff(); // Re-fetch or update optimistically
+                });
+
+                // Global Navigation
+                ApiService.initGlobalNavigation();
+
+                // Setup Add Teacher Form
+                const addForm = document.getElementById('addTeacherForm');
+                const addErrorDiv = document.getElementById('addTeacherError');
+
+                addForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    const submitBtn = addForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">autorenew</span> Saving...';
+                    submitBtn.disabled = true;
+                    addErrorDiv.classList.add('hidden');
+
+                    try {
+                        const currentUser = await ApiService.me();
+                        const payload = {
+                            first_name: document.getElementById('tFirstName').value,
+                            last_name: document.getElementById('tLastName').value,
+                            email: document.getElementById('tEmail').value,
+                            role: document.getElementById('tRole').value,
+                            status: 'Active',
+                            school_id: currentUser.school_id
+                        };
+
+                        const response = await ApiService.request('/api/staff', {
+                            method: 'POST',
+                            body: JSON.stringify(payload)
+                        });
+
+                        // Optimistic UI update
+                        const newStaff = response.data;
+                        allStaff.unshift(newStaff);
+                        renderStaffTable(allStaff);
+
+                        // Success Actions
+                        document.getElementById('addTeacherModal').classList.add('hidden');
+                        addForm.reset();
+                        showToast("Teacher added successfully!", "success");
+
+                        // Optional: Silent revalidation in background
+                        loadStaff();
+
+                    } catch (err) {
+                        addErrorDiv.textContent = err.message;
+                        addErrorDiv.classList.remove('hidden');
+                    } finally {
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+
+                // Setup Edit Teacher Form
+                const editForm = document.getElementById('editTeacherForm');
+                const editErrorDiv = document.getElementById('editTeacherError');
+
+                editForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    const submitBtn = editForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">autorenew</span> Updating...';
+                    submitBtn.disabled = true;
+                    editErrorDiv.classList.add('hidden');
+
+                    try {
+                        const id = document.getElementById('eTeacherId').value;
+                        const payload = {
+                            first_name: document.getElementById('eFirstName').value,
+                            last_name: document.getElementById('eLastName').value,
+                            email: document.getElementById('eEmail').value,
+                            role: document.getElementById('eRole').value
+                        };
+
+                        await ApiService.request('/api/staff/' + id, {
+                            method: 'PUT',
+                            body: JSON.stringify(payload)
+                        });
+
+                        document.getElementById('editTeacherModal').classList.add('hidden');
+                        editForm.reset();
+
+                        // Reload staff table
+                        await loadStaff();
+                        showToast("Teacher updated successfully!", "success");
+
+                    } catch (err) {
+                        editErrorDiv.textContent = "Failed to update teacher: " + err.message;
+                        editErrorDiv.classList.remove('hidden');
+                    } finally {
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+
+            } catch (error) {
+                console.error("Initialization Failed:", error);
+                if (error.message.includes('401')) {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        /**
+         * @typedef {Object} Teacher
+         * @property {number|string} id
+         * @property {string} first_name
+         * @property {string} last_name
+         * @property {string} email
+         * @property {string} role
+         * @property {string} [email_verified_at]
+         * @property {Object} [school]
+         */
+
+        /** @type {Teacher[]} */
+        let allStaff = [];
+
+        async function loadStaff() {
+            const tbody = document.getElementById('staffTableBody');
+            try {
+                // Use the refactored ApiService method
+                const response = await ApiService.getStaff();
+                allStaff = response.data || [];
+                renderStaffTable(allStaff);
+            } catch (e) {
+                console.error("Failed to load staff", e);
+                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-red-500">Error loading staff list.</td></tr>`;
+            }
+        }
+
+        function renderStaffTable(staffList) {
+            const tbody = document.getElementById('staffTableBody');
+            if (staffList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="p-12 flex flex-col items-center justify-center text-center">
+                                <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                                    <span class="material-symbols-outlined text-3xl text-slate-400">group_off</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No Staff Members Found</h3>
+                                <p class="text-sm text-slate-500 max-w-sm mb-6">There are currently no staff members matching your criteria, or none have been added to this school yet.</p>
+                                <button onclick="document.getElementById('addTeacherModal').classList.remove('hidden')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold shadow hover:bg-primary/90 transition-colors flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">person_add</span>
+                                    Add First Teacher
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = staffList.map(member => {
+                const initials = (member.firstName || member.first_name || 'U')[0] + (member.lastName || member.last_name || '')[0];
+                const lastActive = '2 hours ago';
+                const status = member.status || 'Active';
+                const isActive = status === 'Active';
+                const statusClass = isActive ?
+                    'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800' :
+                    'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800';
+                const rowDim = !isActive ? 'opacity-50' : '';
+                const toggleIcon = isActive ? 'toggle_on' : 'toggle_off';
+                const toggleTitle = isActive ? 'Set Inactive' : 'Set Active';
+                const toggleColor = isActive ? 'text-green-500 hover:text-red-500' : 'text-red-400 hover:text-green-500';
+
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group ${rowDim}">
+                        <td class="p-4">
+                            ${ApiService.renderUserIdentityBlock(`${member.firstName || member.first_name || ''} ${member.lastName || member.last_name || ''}`, initials, member.id, 'staff')}
+                        </td>
+                        <td class="p-4">
+                            <div class="flex flex-wrap gap-1">
+                                <span class="px-2 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded border border-slate-200 dark:border-slate-700">Grade 4 - Sec A</span>
+                            </div>
+                        </td>
+                        <td class="p-4 text-slate-500 dark:text-slate-400 text-xs font-medium">
+                            ${lastActive}
+                        </td>
+                        <td class="p-4">
+                            <span class="px-2.5 py-1 ${statusClass} rounded-full text-[10px] font-bold uppercase tracking-wider">${status}</span>
+                        </td>
+                        <td class="p-4 text-right">
+                            <button onclick="openEditModal('${member.id}')" class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors" title="Edit Staff">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                            <button onclick="toggleStaffStatus('${member.id}')" class="p-1.5 ${toggleColor} transition-colors" title="${toggleTitle}">
+                                <span class="material-symbols-outlined text-xl">${toggleIcon}</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openEditModal(id) {
+            const staff = allStaff.find(s => s.id == id);
+            if (staff) {
+                document.getElementById('eTeacherId').value = staff.id;
+                document.getElementById('eFirstName').value = staff.first_name;
+                document.getElementById('eLastName').value = staff.last_name || '';
+                document.getElementById('eEmail').value = staff.email;
+                document.getElementById('eRole').value = staff.role;
+                document.getElementById('editTeacherModal').classList.remove('hidden');
+            }
+        }
+
+        // Search Implementation
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allStaff.filter(staff => {
+                const fullName = (staff.first_name + ' ' + staff.last_name).toLowerCase();
+                const email = staff.email.toLowerCase();
+                const role = staff.role.toLowerCase();
+                return fullName.includes(query) || email.includes(query) || role.includes(query);
+            });
+            renderStaffTable(filtered);
+        });
+
+        function toggleStaffStatus(id) {
+            const member = allStaff.find(s => String(s.id) === String(id));
+            if (!member) return;
+
+            const wasActive = (member.status || 'Active') === 'Active';
+            member.status = wasActive ? 'Inactive' : 'Active';
+            renderStaffTable(allStaff);
+            showToast(`${member.first_name || member.firstName} set to ${member.status}.`);
+        }
+
+        function showToast(message, type = 'success') {
+            let container = document.getElementById('toastContainer');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.className = 'fixed bottom-4 right-4 z-[200] flex flex-col gap-2';
+                document.body.appendChild(container);
+            }
+
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+            const icon = type === 'success' ? 'check_circle' : 'error';
+
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-lg shadow-xl flex items-center gap-3 transform translate-y-full opacity-0 transition-all duration-300 ease-out`;
+            toast.innerHTML = `
+                <span class="material-symbols-outlined">${icon}</span>
+                <p class="text-sm font-medium">${message}</p>
+            `;
+
+            container.appendChild(toast);
+
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-full', 'opacity-0');
+            });
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+
+</html>
